@@ -128,6 +128,16 @@ try:
     _add(monitor)
 except Exception:
     _failed("monitor")
+try:
+    from .nodes import color_grade
+    _add(color_grade)
+except Exception:
+    _failed("color_grade")
+try:
+    from .nodes import color_wheels
+    _add(color_wheels)
+except Exception:
+    _failed("color_wheels")
 
 print("[ComfyUI-GeN13] %d nodes: %s" % (len(NODE_CLASS_MAPPINGS),
       ", ".join(NODE_DISPLAY_NAME_MAPPINGS.get(k, k) for k in NODE_CLASS_MAPPINGS)))

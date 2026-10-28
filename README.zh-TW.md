@@ -4,7 +4,7 @@
 
 # ComfyUI-GeN13
 
-ComfyUI 自訂節點包，圍繞圖生影片與人像工作流設計：在大型工作流各處同步同一個數值的遙控節點、可串接的提示詞切換、可遮住預覽的圖片節點、影片時間軸校色、人像美顏，以及 Run 按鈕旁的即時資源監控。
+ComfyUI 自訂節點包，圍繞圖生影片與人像工作流設計：在大型工作流各處同步同一個數值的遙控節點、可串接的提示詞切換、可遮住預覽的圖片節點、影片時間軸校色、可即時預覽的照片級調色、人像美顏，以及 Run 按鈕旁的即時資源監控。
 
 所有節點的顯示名稱都以 **(GeN13)** 結尾，在畫布上雙擊、輸入 `GeN13` 就能全部列出。
 
@@ -63,6 +63,20 @@ Load、Save、Preview Image Private 的節點預覽可以蓋上馬賽克、毛�
 
 <p align="center"><img src="docs/degrease.jpg" alt="Degrease 從 0 到 100 的效果" width="100%"></p>
 
+### Color Grade 與 Color Wheels：照片級調色，即時預覽
+
+**Color Grade** 是完整的照片調色面板：白平衡、色調、外觀、銳利化、雜色減少、暗角與顆粒，欄位排列參照 Adobe Lightroom Classic：`temperature`、`tint`、`exposure`、`contrast`、`highlights`、`shadows`、`whites`、`blacks`、`texture`、`clarity`、`dehaze`、`vibrance`、`saturation` 等。0 為不動，正負兩個方向都能調。每一項都拿 Lightroom Classic 的匯出圖實測校準，同樣的數值得到同樣的效果。AUTO WB、AUTO TONE 跑一次就把數值填回滑桿；Alt + 點單項回預設，右鍵 Reset all 整顆重設。
+
+<p align="center"><img src="docs/colorgrade.jpg" alt="Color Grade 風格範例與單項滑桿" width="100%"></p>
+
+**Color Wheels** 是三區色輪調色：陰影、中間調、亮部三個色輪，加上整體、混合（Blending）與平衡（Balance），同樣以 Lightroom Classic 匯出圖校準。點外圈選色相、點內部選強度；每一區都有眼睛開關，關掉可比較，數值保留。
+
+<p align="center"><img src="docs/colorwheels.jpg" alt="Color Wheels 風格範例、Balance 與 Blending" width="100%"></p>
+
+**PREVIEW 即時預覽**：跑過一次後，按任一顆節點的 PREVIEW，旁邊會開一個釘在工作流上的預覽框，拉任何滑桿都即時更新，不用重新執行。滑鼠在預覽圖上滾輪可在框內縮放，FIT / 1:1 切換顯示方式，按住 BEFORE 看原圖。Color Grade 與 Color Wheels 串接時只開一個預覽框、看整條串接的結果，標頭的 GRADE / WHEELS 開關可以單看其中一顆。兩顆節點都能處理影片（每一格套同一組調色），也能把調色存成 `.cube` LUT。
+
+<p align="center"><img src="docs/preview.gif" alt="PREVIEW 跟著滑桿與色輪即時更新" width="100%"></p>
+
 ### 接線更快
 
 把連線放到空白處，符合該接點的 GeN13 節點會排在搜尋框與連線選單最前面，連線也會落在該接的欄位（Trigger → Counter 的 `reset`、Remote Text Switch → Text Switch 的 `select_num`）。在內建的 Load／Save／Preview Image 或 Primitive 上按右鍵，可原地轉換成 Private 或 Remote 版，設定與接線都保留。兩項都可以在「設定 → GeN13 → 連線」關閉。
@@ -90,6 +104,8 @@ pip install -r ComfyUI-GeN13/requirements.txt
 
 | 節點 | 功能 |
 |---|---|
+| **Color Grade** | 照片調色：白平衡、色調、外觀、銳利化、雜色減少、暗角與顆粒，以 Adobe Lightroom Classic 匯出圖校準。即時 PREVIEW、AUTO WB / AUTO TONE，圖片與影片皆可，可輸出 `.cube`。 |
+| **Color Wheels** | 三區色輪調色：陰影、中間調、亮部與整體色輪，加 Blending、Balance。與 Color Grade 共用即時 PREVIEW；圖片與影片皆可，可輸出 `.cube`。 |
 | **Color Match Temporal** | 生成影片的每一格對齊參考圖（通常是首幀），並沿時間軸平滑。`white balance` 只修色偏；`mkl`、`reinhard` 連亮度一起對齊。自動偵測換鏡頭；`skin_anchor` 把膚色拉回參考圖的膚色。可輸出 `.cube` LUT。 |
 | **Degrease** | 圖片與影片的人像美顏：去斑、磨皮、去油光、勻膚、減立體、冷白皮，各項 0 為關閉。五官自動保護，只處理皮膚。 |
 | **Remote Video** | 首幀依比例與像素量縮放，輸出寬、高、秒數、FPS，以及符合 MiniMax H3、Wan 2.1 / 2.2、LTX 的合法幀數；channel 相同的分身互相同步。 |
@@ -135,7 +151,7 @@ pip install -r ComfyUI-GeN13/requirements.txt
 
 - 節點說明以英文為主，附繁體中文、簡體中文與日文翻譯：ComfyUI 語言設為其中一種時自動切換。
 - 在 ComfyUI 0.40 的經典畫布（Nodes 1.0）開發與測試；圖片預覽也支援 Nodes 2.0。
-- Remote 與 Text Switch 的圖為示意圖；隱私遮罩、Color Match、Degrease 的範例都是節點實際輸出，資源監控的圖是實際監控列套上示範數值。
+- Remote 與 Text Switch 的圖為示意圖；隱私遮罩、Color Match、Degrease、Color Grade、Color Wheels 的範例都是節點實際輸出，PREVIEW 動圖是實際預覽框逐步錄製，資源監控的圖是實際監控列套上示範數值。
 
 ## 贊助
 
@@ -145,7 +161,7 @@ GeN13 免費使用。如果這些節點幫你省了時間，歡迎在 Ko-fi 請�
 
 ## 免責聲明
 
-GeN13 依現狀提供，不附任何擔保（見 GPL-3.0 第 15、16 條）。如何使用由使用者自行負責，並須遵守所在地的法律。請勿用於製作或修改違法、侵害著作權或肖像權的內容，處理真人影像請先取得當事人同意。隱私遮罩只遮住畫面上的預覽，不會加密或保護圖片檔案本身。
+GeN13 依現狀提供，不附任何擔保（見 GPL-3.0 第 15、16 條）。如何使用由使用者自行負責，並須遵守所在地的法律。請勿用於製作或修改違法、侵害著作權或肖像權的內容，處理真人影像請先取得當事人同意。隱私遮罩只遮住畫面上的預覽，不會加密或保護圖片檔案本身。Adobe 與 Lightroom 是 Adobe Inc. 的商標或註冊商標。GeN13 與 Adobe 無任何關聯，也未獲其贊助或認可；文中提到該名稱，僅用於說明調色節點的校準依據。
 
 ## 授權
 

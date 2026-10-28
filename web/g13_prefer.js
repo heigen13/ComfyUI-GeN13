@@ -24,22 +24,45 @@ function setting(k) {
 
 const LG = () => globalThis.LiteGraph;
 
+// display order of every GeN13 node, grouped like the node library: image, color, latent, text, utils, video.
+// The type lists below are shown in this order (a new node must be added here and to its type lists;
+// test_regression.py section 10 fails when one is missing)
+export const ORDER = [
+  // image
+  "LoadImagePrivateGeN13", "LoadImageOrientGeN13", "LoadImageSDGeN13", "LoadLatestImagePrivateGeN13", "PreviewImagePrivateGeN13", "SaveImagePrivateGeN13",
+  // color
+  "ColorGradeGeN13", "ColorWheelsGeN13", "ColorMatchTemporalGeN13", "DegreaseGeN13",
+  // latent
+  "ResizeGeN13",
+  // text
+  "TextSwitchGeN13", "RemoteTextSwitchGeN13", "TextConcatenateGeN13", "GenPromptCacheGeN13",
+  // utils
+  "RemoteIntGeN13", "RemoteFloatGeN13", "RemoteStringGeN13", "RemoteBooleanGeN13", "SwitchAnyGeN13", "NumberGeN13", "CounterGeN13", "TriggerGeN13", "ShowAnyGeN13", "ShowAnyLiteGeN13",
+  // video
+  "RemoteVideoGeN13",
+];
+const grouped = (list) => {
+  const at = (n) => { const i = ORDER.indexOf(n); return i < 0 ? ORDER.length : i; };
+  return [...list].sort((a, b) => at(a) - at(b));
+};
+
 // GeN13 nodes first in the search box opened by a released link (empty query + one type filter)
 // input.X  = chip "Input: X",  dragged from an output: nodes taking X (widget inputs count too)
 // output.X = chip "Output: X", dragged from an input: nodes giving X; "*" is an ANY slot
-const PREFER = {
+// (which nodes; their order comes from ORDER)
+export const PREFER = {
   input: {
-    IMAGE: ["SaveImagePrivateGeN13", "PreviewImagePrivateGeN13", "ResizeGeN13", "DegreaseGeN13", "ColorMatchTemporalGeN13", "RemoteVideoGeN13"],
+    IMAGE: ["SaveImagePrivateGeN13", "PreviewImagePrivateGeN13", "ResizeGeN13", "ColorGradeGeN13", "ColorWheelsGeN13", "DegreaseGeN13", "ColorMatchTemporalGeN13", "RemoteVideoGeN13"],
     MASK: ["ResizeGeN13"],
     LATENT: ["ResizeGeN13"],
     STRING: ["ShowAnyGeN13", "ShowAnyLiteGeN13", "TextSwitchGeN13", "TextConcatenateGeN13", "GenPromptCacheGeN13", "RemoteStringGeN13", "NumberGeN13"],
     INT: ["NumberGeN13", "ShowAnyGeN13", "ShowAnyLiteGeN13", "TextSwitchGeN13", "TriggerGeN13"],
     FLOAT: ["NumberGeN13", "ShowAnyGeN13", "ShowAnyLiteGeN13"],
     BOOLEAN: ["TriggerGeN13", "ShowAnyGeN13", "ShowAnyLiteGeN13"],
-    "*": ["ShowAnyGeN13", "ShowAnyLiteGeN13", "TriggerGeN13", "CounterGeN13"],
+    "*": ["ShowAnyGeN13", "ShowAnyLiteGeN13", "SwitchAnyGeN13", "TriggerGeN13", "CounterGeN13"],
   },
   output: {
-    IMAGE: ["LoadImagePrivateGeN13", "LoadLatestImagePrivateGeN13", "LoadImageOrientGeN13", "LoadImageSDGeN13", "ResizeGeN13", "RemoteVideoGeN13"],
+    IMAGE: ["LoadImagePrivateGeN13", "LoadLatestImagePrivateGeN13", "LoadImageOrientGeN13", "LoadImageSDGeN13", "ColorGradeGeN13", "ColorWheelsGeN13", "ResizeGeN13", "RemoteVideoGeN13"],
     MASK: ["LoadImagePrivateGeN13", "LoadLatestImagePrivateGeN13", "LoadImageOrientGeN13", "LoadImageSDGeN13", "ResizeGeN13"],
     LATENT: ["ResizeGeN13"],
     INT: ["RemoteIntGeN13", "CounterGeN13", "NumberGeN13", "RemoteTextSwitchGeN13", "TriggerGeN13"],
@@ -47,9 +70,10 @@ const PREFER = {
     STRING: ["RemoteStringGeN13", "TextSwitchGeN13", "TextConcatenateGeN13", "GenPromptCacheGeN13", "ShowAnyGeN13"],
     BOOLEAN: ["RemoteBooleanGeN13"],
     "INT,FLOAT,STRING": ["CounterGeN13", "NumberGeN13", "RemoteIntGeN13", "RemoteFloatGeN13", "RemoteStringGeN13"],
-    "*": ["RemoteBooleanGeN13", "RemoteIntGeN13", "RemoteStringGeN13", "CounterGeN13", "NumberGeN13"],
+    "*": ["RemoteBooleanGeN13", "RemoteIntGeN13", "RemoteStringGeN13", "SwitchAnyGeN13", "CounterGeN13", "NumberGeN13"],
   },
 };
+for (const side of Object.values(PREFER)) for (const k of Object.keys(side)) side[k] = grouped(side[k]);
 // one slot's own list, ahead of the type lists: Trigger -> Counter.reset and Remote Text Switch ->
 // Text Switch.select_num are the pairs they are made for
 const PREFER_SLOT = {
@@ -112,14 +136,14 @@ function menuFirst(id, type) {
   }
 }
 // a multi-type slot ("INT,FLOAT,STRING") uses its own list if there is one, else the lists of its types merged
-function preferFor(id, value) {
+export function preferFor(id, value) {
   const table = PREFER[id];
   if (!table) return null;
   const key = String(value ?? "").replace(/\s+/g, "");
   if (table[key]) return table[key];
   const merged = [];
   for (const t of key.split(",")) for (const name of table[t] ?? []) if (!merged.includes(name)) merged.push(name);
-  return merged.length ? merged : null;
+  return merged.length ? grouped(merged) : null;
 }
 
 function boostSearch() {

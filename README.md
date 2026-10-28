@@ -4,7 +4,7 @@
 
 # ComfyUI-GeN13
 
-Custom nodes for ComfyUI, built around image-to-video and portrait workflows: remote controls that keep one value in sync across a large graph, chainable prompt switching, image nodes that hide their preview, temporal color matching for generated video, portrait retouching, and a live resource monitor beside the Run button.
+Custom nodes for ComfyUI, built around image-to-video and portrait workflows: remote controls that keep one value in sync across a large graph, chainable prompt switching, image nodes that hide their preview, temporal color matching for generated video, photo-grade color grading with a live preview, portrait retouching, and a live resource monitor beside the Run button.
 
 Every node's display name ends with **(GeN13)**: double-click the canvas and type `GeN13` to list them all.
 
@@ -63,6 +63,20 @@ Removes the greasy, over-detailed look of generated portraits and video. Six eff
 
 <p align="center"><img src="docs/degrease.jpg" alt="Degrease effects from 0 to 100" width="100%"></p>
 
+### Color Grade and Color Wheels: photo-grade color, with a live preview
+
+**Color Grade** is a full photo-grading panel: white balance, tone, presence, sharpening, noise reduction, vignette and grain, laid out like Adobe Lightroom Classic: `temperature`, `tint`, `exposure`, `contrast`, `highlights`, `shadows`, `whites`, `blacks`, `texture`, `clarity`, `dehaze`, `vibrance`, `saturation` and the rest. 0 is untouched and both directions work. Every control was calibrated against Lightroom Classic exports, so the same numbers give the same look. AUTO WB and AUTO TONE run once and fill the sliders, Alt + click resets one slider, and right-click → Reset all resets the node.
+
+<p align="center"><img src="docs/colorgrade.jpg" alt="Color Grade looks and single sliders" width="100%"></p>
+
+**Color Wheels** is three-way color grading: wheels for shadows, midtones and highlights plus Global, Blending and Balance, calibrated the same way. Click the ring for the hue and the inside for the strength; each zone has an eye that switches it off without losing its values.
+
+<p align="center"><img src="docs/colorwheels.jpg" alt="Color Wheels looks, Balance and Blending" width="100%"></p>
+
+**PREVIEW**: after one run, press PREVIEW on either node. A preview pinned to the workflow opens beside it and follows every slider at once, no queue. Scroll on the picture to zoom inside it, FIT / 1:1 to switch views, hold BEFORE to see the input. When Color Grade and Color Wheels are chained, one preview shows the whole chain, and the GRADE / WHEELS switches show either one alone. Both nodes run on video (the same grade on every frame) and can save the grade as a `.cube` LUT.
+
+<p align="center"><img src="docs/preview.gif" alt="PREVIEW following the sliders and wheels" width="100%"></p>
+
 ### Faster wiring
 
 Drop a link on empty canvas and the GeN13 nodes that fit that slot are listed first, in both the search box and the link menu, and the link lands on the input it is meant for (Trigger → Counter `reset`, Remote Text Switch → Text Switch `select_num`). Right-click a built-in Load / Save / Preview Image or a Primitive to convert it in place to the Private or Remote version, settings and links kept. Both can be turned off in Settings → GeN13 → Links.
@@ -90,6 +104,8 @@ Optional: the `nvidia_rtx_vsr` upscale method in **Resize** needs the `nvidia-vf
 
 | Node | What it does |
 |---|---|
+| **Color Grade** | Photo grading: white balance, tone, presence, sharpening, noise reduction, vignette and grain, calibrated against Adobe Lightroom Classic exports. Live PREVIEW, AUTO WB / AUTO TONE, images and video, `.cube` export. |
+| **Color Wheels** | Three-way color grading: shadows, midtones, highlights and global wheels with Blending and Balance. Shares the live PREVIEW with Color Grade; images and video, `.cube` export. |
 | **Color Match Temporal** | Matches generated video frames to a reference image (usually the first frame), smoothed over time. `white balance` fixes color cast only; `mkl` and `reinhard` also match brightness. Detects scene cuts. `skin_anchor` pulls skin back to the reference skin tone. Can export a `.cube` LUT. |
 | **Degrease** | Portrait retouch for images and video: deblemish, smooth, deshine, even tone, decontour and cool fair, each 0 = off. Facial features are protected and only skin is touched. |
 | **Remote Video** | Scales the first frame to an aspect ratio and megapixels, outputs width, height, seconds, FPS and a valid frame count for MiniMax H3, Wan 2.1 / 2.2 or LTX. Clones with the same channel stay in sync. |
@@ -135,7 +151,7 @@ Optional: the `nvidia_rtx_vsr` upscale method in **Resize** needs the `nvidia-vf
 
 - Tooltips and descriptions are in English, with translations in Traditional Chinese, Simplified Chinese and Japanese, shown when the ComfyUI language is set to one of them.
 - Built and tested on ComfyUI 0.40 with the classic canvas (Nodes 1.0). Nodes 2.0 is supported for the image previews.
-- The Remote and Text Switch pictures are diagrams; the privacy, color match and degrease examples are real node output, and the monitor pictures are the real strip drawn with sample readings.
+- The Remote and Text Switch pictures are diagrams; the privacy, color match, degrease, Color Grade and Color Wheels examples are real node output, the PREVIEW clip is the real window recorded step by step, and the monitor pictures are the real strip drawn with sample readings.
 
 ## Support
 
@@ -145,7 +161,7 @@ GeN13 is free. If these nodes save you time, you can buy me a coffee on Ko-fi.
 
 ## Disclaimer
 
-GeN13 is provided as is, without warranty of any kind (see sections 15 and 16 of the GPL-3.0). You are responsible for how you use it and for following the laws where you live. Do not use it to create or edit content that is illegal, infringes copyright or likeness rights, or depicts real people without their consent. The privacy cover only hides the on-screen preview; it does not encrypt or protect the image files.
+GeN13 is provided as is, without warranty of any kind (see sections 15 and 16 of the GPL-3.0). You are responsible for how you use it and for following the laws where you live. Do not use it to create or edit content that is illegal, infringes copyright or likeness rights, or depicts real people without their consent. The privacy cover only hides the on-screen preview; it does not encrypt or protect the image files. Adobe and Lightroom are trademarks or registered trademarks of Adobe Inc. GeN13 is not affiliated with, sponsored or endorsed by Adobe; the name is used only to describe what the color nodes were calibrated against.
 
 ## License
 

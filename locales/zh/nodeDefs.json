@@ -1029,5 +1029,199 @@
         "tooltip": "编号:实际输出的输入号码;接到另一个 Switch Any 的 select 可让两个一起切换。"
       }
     }
+  },
+  "ColorGradeGeN13": {
+    "description": "手动后期调色:力度以 Lightroom Classic 实测对齐,栏位与顺序照 Lightroom(Basic、Detail 锐化与降噪、Effects 暗角与颗粒),固定数值套到每一帧,视频不会闪烁。Basic 各项 0 为不动、正负双向。Alt + 点击栏位单项重置,右键 Reset all 全部重置。运行过一次后,PREVIEW 打开实时预览窗口;前后相接的节点共用一个窗口,输出同时接到别处的节点视为串接的终点。拖动滑杆调整,按住 Shift 微调,双击回默认值。",
+    "inputs": {
+      "images": {
+        "tooltip": "图像:静态图或视频帧,每一帧套用相同调整。"
+      },
+      "enabled": {
+        "tooltip": "开关:BYPASS 时原样输出,不做任何处理。"
+      },
+      "auto_wb": {
+        "tooltip": "自动白平衡:下一次执行时分析画面,填入 temperature 与 tint 后自动关闭。"
+      },
+      "temperature": {
+        "tooltip": "色温:正值偏暖(黄),负值偏冷(蓝);0 为不动。"
+      },
+      "tint": {
+        "tooltip": "色调:正值偏洋红,负值偏绿;0 为不动。"
+      },
+      "auto_tone": {
+        "tooltip": "自动色调:下一次执行时填入 exposure 到 blacks、vibrance、saturation,之后自动关闭。"
+      },
+      "exposure": {
+        "tooltip": "曝光:以 EV 为单位;+1 亮一倍,−1 暗一半。"
+      },
+      "contrast": {
+        "tooltip": "对比度:正值以中灰为轴加深暗部、提亮亮部,负值压平。"
+      },
+      "highlights": {
+        "tooltip": "高光:只调亮的区域;负值找回天空与皮肤反光的细节。"
+      },
+      "shadows": {
+        "tooltip": "阴影:只调暗的区域;正值拉亮暗部并保留纹理。"
+      },
+      "whites": {
+        "tooltip": "白色色阶:设定白点;正值把接近白的地方推到过曝,负值往下拉。"
+      },
+      "blacks": {
+        "tooltip": "黑色色阶:设定黑点;负值把接近黑的地方压到死黑,正值提起(雾面)。"
+      },
+      "texture": {
+        "tooltip": "纹理:中等尺度细节,比 clarity 细;正值更明显,负值柔化。"
+      },
+      "clarity": {
+        "tooltip": "清晰度:中间调的局部对比;正值更有力度,负值柔焦。"
+      },
+      "dehaze": {
+        "tooltip": "去朦胧:正值去除雾气、增加层次,负值加上一层柔雾。"
+      },
+      "vibrance": {
+        "tooltip": "自然饱和度:低饱和的颜色加得多;往上加时避开肤色与已饱和的颜色。"
+      },
+      "saturation": {
+        "tooltip": "饱和度:所有颜色同等调整;−100 为黑白。"
+      },
+      "sharpen": {
+        "tooltip": "锐化:数值越高越锐利,0 为关闭;只作用在亮度,不会出彩边。"
+      },
+      "sharpen_radius": {
+        "tooltip": "锐化半径:边缘宽度(像素);数值越高边缘越粗。"
+      },
+      "sharpen_detail": {
+        "tooltip": "锐化细节:数值越高越强调细微纹理;数值越低只锐化边缘、光晕较少。"
+      },
+      "sharpen_masking": {
+        "tooltip": "锐化蒙版:数值越高越只锐化边缘,平滑的皮肤与天空不动。"
+      },
+      "nr_luminance": {
+        "tooltip": "明亮度降噪:数值越高越平滑亮度颗粒,边缘与细线保留;0 为关闭。"
+      },
+      "nr_lum_detail": {
+        "tooltip": "明亮度细节:数值越高保留越多细节(也留下少许噪点);越低越平滑。"
+      },
+      "nr_lum_contrast": {
+        "tooltip": "明亮度对比:数值越高保留越多局部对比,会留下少许大颗粒斑驳。"
+      },
+      "nr_color": {
+        "tooltip": "颜色降噪:数值越高越能清除彩色噪点与色斑;0 为关闭。"
+      },
+      "nr_color_detail": {
+        "tooltip": "颜色细节:数值越高细的彩色边缘越锐利;越低颜色越平滑。"
+      },
+      "nr_color_smoothness": {
+        "tooltip": "颜色平滑度:数值越高连大块、低频的色斑也一并抹平。"
+      },
+      "vignette_style": {
+        "tooltip": "暗角样式:Highlight Priority 与 Color Priority 保留色相;Paint Overlay 往黑或白混合。"
+      },
+      "vignette": {
+        "tooltip": "暗角强度:负值压暗四角,正值提亮。"
+      },
+      "vignette_midpoint": {
+        "tooltip": "暗角中点:数值越高中央不受影响的范围越大;数值越低越往中央延伸。"
+      },
+      "vignette_roundness": {
+        "tooltip": "暗角圆度:0 为随画面比例的椭圆;正值越接近正圆,负值越接近方形。"
+      },
+      "vignette_feather": {
+        "tooltip": "暗角羽化:数值越高过渡越柔和;0 为硬边。"
+      },
+      "vignette_highlights": {
+        "tooltip": "暗角高光:数值越高,压暗时越保留亮部(Paint Overlay 无效)。"
+      },
+      "grain": {
+        "tooltip": "颗粒:胶片颗粒,每一帧不同;数值越高越明显,0 为关闭。"
+      },
+      "grain_size": {
+        "tooltip": "颗粒大小:数值越高颗粒越大越柔;随分辨率等比例调整。"
+      },
+      "grain_roughness": {
+        "tooltip": "颗粒粗糙度:数值越高颗粒越不均匀、成团;数值越低越细致均匀。"
+      },
+      "cube_name": {
+        "tooltip": "LUT 文件名:留空不输出。只含全局色调;高光、阴影、降噪、纹理、清晰度、去朦胧、锐化、暗角、颗粒不写入。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "图像:调色后的结果。"
+      }
+    }
+  },
+  "ColorWheelsGeN13": {
+    "description": "色调分离:力度以 Lightroom Classic 实测对齐(Color Grading 面板),暗部、中间调、亮部、整体各有色相、饱和度、明度,另有 Blending 与 Balance;固定数值套到每一帧,视频不会闪烁。在色轮上拖动选色(外圈圆点只转色相),下方滑杆调明度,眼睛可关闭单区;Alt + 点或双击色轮重置该区,右键 Reset all 全部重置。运行过一次后,PREVIEW 打开实时预览窗口;与 Color Grade 串接时共用一个窗口(输出同时接到别处的节点视为串接的终点)。",
+    "inputs": {
+      "images": {
+        "tooltip": "图像:静态图或视频帧,每一帧套用相同调整。"
+      },
+      "enabled": {
+        "tooltip": "开关:BYPASS 时原样输出,不做任何处理。"
+      },
+      "shadow_hue": {
+        "tooltip": "暗部色相:暗部染上的颜色(角度);0 红、60 黄、120 绿、180 青、240 蓝、300 洋红。"
+      },
+      "shadow_sat": {
+        "tooltip": "暗部饱和度:暗部染色的强度;数值越高颜色越浓,0 为关闭。"
+      },
+      "shadow_lum": {
+        "tooltip": "暗部明度:暗部的亮度;正值提亮,负值压暗;0 为不动。"
+      },
+      "midtone_hue": {
+        "tooltip": "中间调色相:中间调染上的颜色(角度);0 红、60 黄、120 绿、180 青、240 蓝、300 洋红。"
+      },
+      "midtone_sat": {
+        "tooltip": "中间调饱和度:中间调染色的强度;数值越高颜色越浓,0 为关闭。"
+      },
+      "midtone_lum": {
+        "tooltip": "中间调明度:中间调的亮度;正值提亮,负值压暗;0 为不动。"
+      },
+      "highlight_hue": {
+        "tooltip": "亮部色相:亮部染上的颜色(角度);0 红、60 黄、120 绿、180 青、240 蓝、300 洋红。"
+      },
+      "highlight_sat": {
+        "tooltip": "亮部饱和度:亮部染色的强度;数值越高颜色越浓,0 为关闭。"
+      },
+      "highlight_lum": {
+        "tooltip": "亮部明度:亮部的亮度;正值提亮,负值压暗;0 为不动。"
+      },
+      "global_hue": {
+        "tooltip": "整体色相:整张画面染上的颜色(角度);0 红、60 黄、120 绿、180 青、240 蓝、300 洋红。"
+      },
+      "global_sat": {
+        "tooltip": "整体饱和度:整张画面染色的强度;数值越高颜色越浓,0 为关闭。"
+      },
+      "global_lum": {
+        "tooltip": "整体明度:整张画面的亮度;正值提亮,负值压暗;0 为不动。"
+      },
+      "blending": {
+        "tooltip": "混合:暗部、中间调、亮部三区的重叠程度;数值越高区域越宽、过渡越柔。"
+      },
+      "balance": {
+        "tooltip": "平衡:负值扩大暗部范围,正值扩大亮部范围;0 为平均。"
+      },
+      "cube_name": {
+        "tooltip": "LUT 文件名:留空不输出。.cube 存放位置同 Color Match。"
+      },
+      "shadow_on": {
+        "tooltip": "暗部开关:色轮下方的眼睛;关闭时输出不应用此区,数值保留。"
+      },
+      "midtone_on": {
+        "tooltip": "中间调开关:色轮下方的眼睛;关闭时输出不应用此区,数值保留。"
+      },
+      "highlight_on": {
+        "tooltip": "亮部开关:色轮下方的眼睛;关闭时输出不应用此区,数值保留。"
+      },
+      "global_on": {
+        "tooltip": "整体开关:色轮下方的眼睛;关闭时输出不应用此区,数值保留。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "图像:调色后的结果。"
+      }
+    }
   }
 }
