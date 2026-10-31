@@ -199,3 +199,15 @@ export function liveValue(node, name) {
   }
   return { known: false };
 }
+
+// Every GeN13 DOM widget is made through addCanvasWidget(node, name, type, el, opts), so the options
+// all of them need live in this one place and a frontend change is fixed here once. surfaces: draw on
+// the canvas (and on Vue nodes) only, never in the right-side panel; the panel reuses the same
+// element and leaves it at the panel's width after the node is deselected (ComfyUI frontend,
+// 2026-10). Everything else in opts stays the node's own.
+export function addCanvasWidget(node, name, type, el, opts = {}) {
+  return node.addDOMWidget(name, type, el, {
+    ...opts,
+    surfaces: { canvas: "shown", vueNode: "shown", panel: "never" },
+  });
+}

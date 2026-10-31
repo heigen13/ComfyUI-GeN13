@@ -21,7 +21,7 @@
 //       still serialized; the segment writes the widget and goes through its callback -> sync)
 
 import { app } from "../../scripts/app.js";
-import { isOff, onModeChange, outLinks, forwardWheel } from "./g13_mode.js";
+import { isOff, onModeChange, outLinks, forwardWheel, addCanvasWidget } from "./g13_mode.js";
 import { T, setTip, pick, cloneText, emptyText } from "./g13_i18n.js";
 import { applyWireLock, wireSuffix, wiredMirrors } from "./remote_link.js";
 
@@ -318,7 +318,7 @@ function addDom(node, name, el, h) {
   wrap.className = "g13tr-wrap";
   wrap.appendChild(el);
   forwardWheel(wrap);
-  const wd = node.addDOMWidget(name, "g13tr", wrap, {
+  const wd = addCanvasWidget(node, name, "g13tr", wrap, {
     serialize: false,
     hideOnZoom: true,
     margin: 1,

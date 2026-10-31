@@ -11,11 +11,14 @@
 //   These settings live in node.properties only: never in widgets_values, the prompt
 //   or the API template. The core output preview is suppressed on both nodes so the
 //   clear image is never drawn on the node itself.
+//   Save Image Private: widgets the chosen format does not use are dimmed (still saved and sent):
+//     jpg_quality (JPG), png_compression / png_bit_depth (PNG), metadata (PNG, WEBP),
+//     webp_lossless (WEBP), webp_quality (WEBP lossy only).
 
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { T, setTip, setWidgetTip, setWidgetLabel } from "./g13_i18n.js";
-import { isLight, forwardWheel } from "./g13_mode.js";
+import { isLight, forwardWheel, addCanvasWidget } from "./g13_mode.js";
 
 const LOAD_ID = "LoadImagePrivateGeN13";
 const SAVE_ID = "SaveImagePrivateGeN13";
@@ -556,11 +559,10 @@ function addPreviewPanel(node) {
   const cv = document.createElement("canvas");
   cv.style.cssText = "width:100%;height:100%;display:block;touch-action:none;cursor:default";
   el.appendChild(cv);
-  const panel = node.addDOMWidget("g13_preview_panel", "g13preview", el, {
+  const panel = addCanvasWidget(node, "g13_preview_panel", "g13preview", el, {
     serialize: false,
     hideOnZoom: false,
     getMinHeight: () => PREVIEW_MIN_H,
-    surfaces: { canvas: "shown", vueNode: "shown", panel: "never" },
   });
   frontOnly(panel);
   node._pvCanvas = cv;
@@ -849,6 +851,42 @@ function addPrivacyWidgets(node) {
   updateVisibility(node);
 }
 
+// ---- Save Image Private: dim the widgets the chosen format does not use ----------
+const SAVE_USE = {
+  jpg_quality: (f) => f === "JPG" || f === "PNG + JPG",
+  png_compression: (f) => f === "PNG" || f === "PNG + JPG",
+  png_bit_depth: (f) => f === "PNG" || f === "PNG + JPG",
+  metadata: (f) => f === "PNG" || f === "PNG + JPG" || f === "WEBP",
+  webp_lossless: (f) => f === "WEBP",
+  webp_quality: (f, n) => f === "WEBP" && !saveWidget(n, "webp_lossless")?.value,
+};
+const saveWidget = (node, name) => node.widgets?.find((w) => w.name === name);
+
+function updateSaveDims(node) {
+  const f = saveWidget(node, "format")?.value;
+  if (f === undefined) return;
+  for (const [name, use] of Object.entries(SAVE_USE)) {
+    const w = saveWidget(node, name);
+    if (w) w.disabled = !use(f, node);
+  }
+  node.setDirtyCanvas?.(true, false);
+}
+
+function hookSaveDims(node) {
+  for (const name of ["format", "webp_lossless"]) {
+    const w = saveWidget(node, name);
+    if (!w || w._g13dim) continue;
+    w._g13dim = true;
+    const cb = w.callback;
+    w.callback = function () {
+      const r = cb?.apply(this, arguments);
+      updateSaveDims(node);
+      return r;
+    };
+  }
+  updateSaveDims(node);
+}
+
 // ---- API for other GeN13 nodes (Load Latest Image) ------------------------------
 // attachPrivacy(node): add the preview / privacy widgets and panel (call last in onNodeCreated)
 // setPreviewImage(node, img, [w, h]): show a loaded HTMLImageElement; clearPreviewImage(node)
@@ -908,6 +946,7 @@ app.registerExtension({
     nodeType.prototype.onNodeCreated = function () {
       const r = onCreated?.apply(this, arguments);
       setupNode(this, isLoad);
+      if (nodeData.name === SAVE_ID) hookSaveDims(this);
       return r;
     };
 
@@ -935,6 +974,7 @@ app.registerExtension({
       const onConfigure = nodeType.prototype.onConfigure;
       nodeType.prototype.onConfigure = function () {
         const r = onConfigure?.apply(this, arguments);
+        if (nodeData.name === SAVE_ID) hookSaveDims(this);
         const last = this.properties?.[P_LAST];
         if (last?.filename) setTimeout(() => {
           if (!this._pvImg) loadThumb(this, last.type || "output", last.filename, last.subfolder || "");

@@ -115,7 +115,7 @@ pip install -r ComfyUI-GeN13/requirements.txt
 | 节点 | 功能 |
 |---|---|
 | **Load Image Private** | 节点预览可盖隐私遮罩的 Load Image，按住预览图显示原图；输出宽高，支持拖放与上传。 |
-| **Save Image Private** | 保存为 PNG、JPG、BMP 或 PNG + JPG，可设文件名前缀、流水号位数与质量，预览同样可盖遮罩。 |
+| **Save Image Private** | 保存为 PNG(8 或 16-bit)、JPG、BMP、PNG + JPG 或 WEBP(无损或有损)，可设文件名前缀、流水号位数与质量，可选择写入或移除提示词与工作流，预览同样可盖遮罩。 |
 | **Preview Image Private** | 预览图片（临时、不保存到 output），预览可盖遮罩。 |
 | **Load Latest Image Private** | 从文件夹依最新、最旧或文件名取图，支持文件名筛选、子文件夹与连续多张，写入中的文件自动略过。 |
 | **Load Image Orient** | 只用 Pillow 解码的简易载图，iOS 截屏不会被转向。 |

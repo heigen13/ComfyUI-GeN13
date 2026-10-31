@@ -228,7 +228,7 @@
     }
   },
   "SaveImagePrivateGeN13": {
-    "description": "保存为 PNG、JPG、BMP 或 PNG + JPG,节点预览可盖上隐私遮罩,按住预览图显示原图。",
+    "description": "保存为 PNG、JPG、BMP、PNG + JPG 或 WEBP,节点预览可盖上隐私遮罩,按住预览图显示原图。",
     "inputs": {
       "images": {
         "tooltip": "图像:要保存的单张或批次。"
@@ -240,7 +240,7 @@
         "tooltip": "文件名前缀:可含子文件夹,例如 PRIVATE/img。"
       },
       "format": {
-        "tooltip": "格式:PNG + JPG 用同一流水号各保存一张;PNG 内含工作流,JPG 不含。"
+        "tooltip": "格式:PNG + JPG 用同一流水号各保存一张;WEBP 可选无损或有损。"
       },
       "padding": {
         "tooltip": "流水号位数:文件名编号不足时前面补零,4 为 0001。"
@@ -250,6 +250,18 @@
       },
       "png_compression": {
         "tooltip": "PNG 压缩:无损,数值越高文件越小、保存越慢。"
+      },
+      "metadata": {
+        "tooltip": "元数据:embed 将提示词与工作流写入 PNG、WEBP;strip 只保存像素。"
+      },
+      "png_bit_depth": {
+        "tooltip": "PNG 位深度:16 保留解码后的完整精度,供后期调色。"
+      },
+      "webp_lossless": {
+        "tooltip": "WEBP 无损:ON 保留每个像素;OFF 依 webp_quality 压缩。"
+      },
+      "webp_quality": {
+        "tooltip": "WEBP 质量:仅限有损模式,数值越高画质越好、文件越大。"
       }
     },
     "outputs": {

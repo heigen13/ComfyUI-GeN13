@@ -12,7 +12,7 @@
 //     number during hold still shows that a run happened.
 
 import { app } from "../../scripts/app.js";
-import { isOff, liveValue, forwardWheel } from "./g13_mode.js";
+import { isOff, liveValue, forwardWheel, addCanvasWidget } from "./g13_mode.js";
 import { T, setTip, lang, pick, cjkFont } from "./g13_i18n.js";
 
 const NODE_ID = "CounterGeN13";
@@ -254,7 +254,7 @@ app.registerExtension({
       wrap.addEventListener("pointerdown", (e) => e.stopPropagation());
       forwardWheel(wrap);
 
-      const bw = node.addDOMWidget("g13_counter_bar", "g13ct", wrap, {
+      const bw = addCanvasWidget(node, "g13_counter_bar", "g13ct", wrap, {
         serialize: false,
         hideOnZoom: true,
         margin: 1,

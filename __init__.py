@@ -6,6 +6,7 @@ GeN13 自訂節點包。新增節點:在 nodes 資料夾放一個 .py(含 NODE_C
 再在下方照同樣格式加一段 import。顯示名稱一律以 (GeN13) 結尾。
 單一節點載入失敗只印錯誤,不影響其他節點。
 """
+import os
 import traceback
 
 NODE_CLASS_MAPPINGS = {}
@@ -138,6 +139,29 @@ try:
     _add(color_wheels)
 except Exception:
     _failed("color_wheels")
+# Wildcard family: still in development, not in the published package (.gitignore keeps it out),
+# so it loads only where its files are present and is skipped silently elsewhere
+if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "nodes", "wildcard_engine.py")):
+    try:
+        from .nodes import wildcard_character
+        _add(wildcard_character)
+    except Exception:
+        _failed("wildcard_character")
+    try:
+        from .nodes import wildcard_action
+        _add(wildcard_action)
+    except Exception:
+        _failed("wildcard_action")
+    try:
+        from .nodes import wildcard_scene
+        _add(wildcard_scene)
+    except Exception:
+        _failed("wildcard_scene")
+    try:
+        from .nodes import wildcard_prompt
+        _add(wildcard_prompt)
+    except Exception:
+        _failed("wildcard_prompt")
 
 print("[ComfyUI-GeN13] %d nodes: %s" % (len(NODE_CLASS_MAPPINGS),
       ", ".join(NODE_DISPLAY_NAME_MAPPINGS.get(k, k) for k in NODE_CLASS_MAPPINGS)))

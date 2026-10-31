@@ -5,3 +5,8 @@ backup/
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Wildcard family: in development, kept out of the published package
+nodes/wildcard_*.py
+web/g13_wc_*.js
+wildcards/

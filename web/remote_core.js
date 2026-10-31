@@ -20,7 +20,7 @@
 
 import { app } from "../../scripts/app.js";
 import { T, setTip, setWidgetTip, pick, countText, cloneText } from "./g13_i18n.js";
-import { onModeChange, inLinked, forwardWheel } from "./g13_mode.js";
+import { onModeChange, inLinked, forwardWheel, addCanvasWidget } from "./g13_mode.js";
 import { applyWireLock, wireSuffix } from "./remote_link.js";
 
 function w(node, name) {
@@ -361,7 +361,7 @@ export function registerRemote({ nodeId, extName, synced = ["value"], stepPicker
     tb.append(cut, copy, paste);
     node._g13box = { box, ta, cnt, cut, paste, lock: false };
 
-    const wd = node.addDOMWidget("value", "g13rs", wrap, {
+    const wd = addCanvasWidget(node, "value", "g13rs", wrap, {
       hideOnZoom: true,
       margin: 1,
       getValue: () => String(node._g13v ?? ""),

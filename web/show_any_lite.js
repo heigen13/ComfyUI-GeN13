@@ -16,7 +16,7 @@
 
 import { app } from "../../scripts/app.js";
 import { T, setTip, countText, convertLabel, emptyText } from "./g13_i18n.js";
-import { inLink, inLinked, outLinks, forwardWheel } from "./g13_mode.js";
+import { inLink, inLinked, outLinks, forwardWheel, addCanvasWidget } from "./g13_mode.js";
 
 const NODE_ID = "ShowAnyLiteGeN13";
 const ROW = 32; // DOM margin 1 + wrap pad 3 / 3 + 24px box
@@ -337,7 +337,7 @@ app.registerExtension({
       const ci = node.inputs?.findIndex((s) => s.name === "content") ?? -1;
       if (ci >= 0) node.removeInput(ci);
       node._g13in = "";
-      const wd = node.addDOMWidget("content", "g13sl", wrap, {
+      const wd = addCanvasWidget(node, "content", "g13sl", wrap, {
         hideOnZoom: true,
         margin: 1,
         getValue: () => String(node._g13in ?? ""),

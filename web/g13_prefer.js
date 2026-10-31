@@ -35,7 +35,7 @@ export const ORDER = [
   // latent
   "ResizeGeN13",
   // text
-  "TextSwitchGeN13", "RemoteTextSwitchGeN13", "TextConcatenateGeN13", "GenPromptCacheGeN13",
+  "TextSwitchGeN13", "RemoteTextSwitchGeN13", "TextConcatenateGeN13", "GenPromptCacheGeN13", "WildcardCharacterGeN13", "WildcardActionGeN13", "WildcardSceneGeN13", "WildcardPromptGeN13",
   // utils
   "RemoteIntGeN13", "RemoteFloatGeN13", "RemoteStringGeN13", "RemoteBooleanGeN13", "SwitchAnyGeN13", "NumberGeN13", "CounterGeN13", "TriggerGeN13", "ShowAnyGeN13", "ShowAnyLiteGeN13",
   // video
@@ -67,7 +67,7 @@ export const PREFER = {
     LATENT: ["ResizeGeN13"],
     INT: ["RemoteIntGeN13", "CounterGeN13", "NumberGeN13", "RemoteTextSwitchGeN13", "TriggerGeN13"],
     FLOAT: ["RemoteFloatGeN13", "NumberGeN13", "CounterGeN13"],
-    STRING: ["RemoteStringGeN13", "TextSwitchGeN13", "TextConcatenateGeN13", "GenPromptCacheGeN13", "ShowAnyGeN13"],
+    STRING: ["RemoteStringGeN13", "TextSwitchGeN13", "TextConcatenateGeN13", "GenPromptCacheGeN13", "WildcardCharacterGeN13", "WildcardActionGeN13", "WildcardSceneGeN13", "WildcardPromptGeN13", "ShowAnyGeN13"],
     BOOLEAN: ["RemoteBooleanGeN13"],
     "INT,FLOAT,STRING": ["CounterGeN13", "NumberGeN13", "RemoteIntGeN13", "RemoteFloatGeN13", "RemoteStringGeN13"],
     "*": ["RemoteBooleanGeN13", "RemoteIntGeN13", "RemoteStringGeN13", "SwitchAnyGeN13", "CounterGeN13", "NumberGeN13"],

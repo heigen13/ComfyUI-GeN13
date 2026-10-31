@@ -68,7 +68,7 @@
 //     core control_after_generate. Chained nodes show the head's setting, dimmed.
 
 import { app } from "../../scripts/app.js";
-import { isOff, isLight, onModeChange, inLink, inLinked, outLinks, outLinked, forwardWheel } from "./g13_mode.js";
+import { isOff, isLight, onModeChange, inLink, inLinked, outLinks, outLinked, forwardWheel, addCanvasWidget } from "./g13_mode.js";
 import { T, pick, setTip, emptyText } from "./g13_i18n.js";
 
 const NODE_ID = "TextSwitchGeN13";
@@ -933,7 +933,7 @@ function addDom(node, name, element, height, cls) {
   wrap.className = "g13sw-wrap" + (cls ? " " + cls : "");
   wrap.appendChild(element);
   forwardWheel(wrap);
-  const wd = node.addDOMWidget(name, "g13sw", wrap, {
+  const wd = addCanvasWidget(node, name, "g13sw", wrap, {
     serialize: false,
     hideOnZoom: true,
     margin: 1,

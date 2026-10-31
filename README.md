@@ -115,7 +115,7 @@ Optional: the `nvidia_rtx_vsr` upscale method in **Resize** needs the `nvidia-vf
 | Node | What it does |
 |---|---|
 | **Load Image Private** | Load Image with a privacy cover on the node preview. Hold the preview to reveal the original. Outputs width and height. Drag and drop or upload. |
-| **Save Image Private** | Saves PNG, JPG, BMP or PNG + JPG with a custom prefix, padding and quality, with the same privacy preview. |
+| **Save Image Private** | Saves PNG (8 or 16-bit), JPG, BMP, PNG + JPG or WEBP (lossless or lossy) with a custom prefix, padding and quality; embed or strip the prompt and workflow. Same privacy preview. |
 | **Preview Image Private** | Preview (temporary, not saved to output) with the privacy cover. |
 | **Load Latest Image Private** | Picks images from a folder by newest, oldest or name, with filename filters, subfolders and batch loading; files still being written are skipped. |
 | **Load Image Orient** | Plain loader that decodes with Pillow only, so iOS screenshots are not rotated. |

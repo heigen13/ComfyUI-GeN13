@@ -228,7 +228,7 @@
     }
   },
   "SaveImagePrivateGeN13": {
-    "description": "PNG、JPG、BMP、PNG + JPG で保存します。ノードのプレビューにプライバシーカバーをかけられ、長押しで元画像を表示します。",
+    "description": "PNG、JPG、BMP、PNG + JPG、WEBP で保存します。ノードのプレビューにプライバシーカバーをかけられ、長押しで元画像を表示します。",
     "inputs": {
       "images": {
         "tooltip": "画像:保存する 1 枚またはバッチ。"
@@ -240,7 +240,7 @@
         "tooltip": "ファイル名の接頭辞:サブフォルダーを含められます(例:PRIVATE/img)。"
       },
       "format": {
-        "tooltip": "形式:PNG + JPG は同じ連番で両方保存。PNG はワークフローを含み、JPG は含みません。"
+        "tooltip": "形式:PNG + JPG は同じ連番で両方保存。WEBP は可逆・非可逆を選べます。"
       },
       "padding": {
         "tooltip": "連番の桁数:足りない桁は 0 で埋めます。4 なら 0001。"
@@ -250,6 +250,18 @@
       },
       "png_compression": {
         "tooltip": "PNG 圧縮:可逆圧縮。値が大きいほどファイルが小さく、保存が遅くなります。"
+      },
+      "metadata": {
+        "tooltip": "メタデータ:embed は PNG、WEBP にプロンプトとワークフローを書き込み、strip はピクセルのみ保存します。"
+      },
+      "png_bit_depth": {
+        "tooltip": "PNG ビット深度:16 はデコード後の精度をそのまま保ち、カラーグレーディング向けです。"
+      },
+      "webp_lossless": {
+        "tooltip": "WEBP 可逆:ON は全ピクセルを保持。OFF は webp_quality で圧縮します。"
+      },
+      "webp_quality": {
+        "tooltip": "WEBP 品質:非可逆時のみ。値が大きいほど高画質でファイルが大きくなります。"
       }
     },
     "outputs": {

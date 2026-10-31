@@ -13,7 +13,7 @@
 //   Dark look first; the light theme only overrides colors (:root:not(.dark-theme)).
 
 import { app } from "../../scripts/app.js";
-import { forwardWheel, isOff, inLinked, liveValue } from "./g13_mode.js";
+import { forwardWheel, isOff, inLinked, liveValue, addCanvasWidget } from "./g13_mode.js";
 import { pick, setTip } from "./g13_i18n.js";
 
 const NODE_ID = "ColorWheelsGeN13";
@@ -371,7 +371,7 @@ app.registerExtension({
       hideNumbers(node);
       LIVE.add(node);
       if (typeof node.addDOMWidget === "function") {
-        const wd = node.addDOMWidget("g13_wheels", "g13cw", build(node), {
+        const wd = addCanvasWidget(node, "g13_wheels", "g13cw", build(node), {
           serialize: false,
           hideOnZoom: false,
           getMinHeight: () => panelH(node),
