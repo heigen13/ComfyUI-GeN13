@@ -17,7 +17,7 @@
 
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
-import { T, setTip, setWidgetTip, setWidgetLabel } from "./g13_i18n.js";
+import { T, pick, setTip, setWidgetTip, setWidgetLabel } from "./g13_i18n.js";
 import { isLight, forwardWheel, addCanvasWidget } from "./g13_mode.js";
 
 const LOAD_ID = "LoadImagePrivateGeN13";
@@ -591,8 +591,19 @@ function addPreviewPanel(node) {
 
   forwardWheel(el); // wheel over the preview zooms the canvas like everywhere else
 
+  // right-click over the preview opens the node menu (Open Image / Save Image), not the browser's own menu
+  el.addEventListener("contextmenu", (e) => {
+    const c = app.canvas;
+    if (!c?.processContextMenu) return;
+    e.preventDefault();
+    e.stopPropagation();
+    c.adjustMouseEvent?.(e);
+    c.processContextMenu(node, e);
+  });
+
   // hold the preview to reveal, release anywhere to cover again
   cv.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return; // left button only: the right button is for the node menu
     const r = node._pvRect;
     if (!r || !prop(node, P_PRIVACY)) return;
     const b = cv.getBoundingClientRect();
@@ -887,6 +898,56 @@ function hookSaveDims(node) {
   updateSaveDims(node);
 }
 
+// ---- right-click Open Image / Save Image: the original file(s), not the preview ----
+// getFiles(node) -> { type, subfolder, files: [name, ...] } or null (no menu items).
+// Save Image downloads every file (PNG + JPG gives two); Open Image opens the first.
+function viewURL(f, name) {
+  return api.apiURL("/view?" + new URLSearchParams({ filename: name, type: f.type, subfolder: f.subfolder || "" }));
+}
+
+function downloadAll(f) {
+  f.files.forEach((name, i) => setTimeout(() => {
+    const a = document.createElement("a");
+    a.href = viewURL(f, name);
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+  }, i * 300));
+}
+
+// Menu items come from the extension hook getNodeMenuItems (the frontend's context menu API);
+// patching nodeType.prototype.getExtraMenuOptions is deprecated.
+const IMAGE_MENU = new Map(); // comfyClass -> getFiles
+
+export function registerImageMenu(comfyClass, getFiles) {
+  IMAGE_MENU.set(comfyClass, getFiles);
+}
+
+function imageMenuItems(node) {
+  const getFiles = IMAGE_MENU.get(node?.comfyClass);
+  const f = getFiles?.(node);
+  if (!f?.type || !f.files?.length) return [];
+  return [
+    { content: pick("Open Image", "開啟圖片", "打开图片", "画像を開く"), callback: () => window.open(viewURL(f, f.files[0]), "_blank") },
+    { content: pick("Save Image", "儲存圖片", "保存图片", "画像を保存"), callback: () => downloadAll(f) },
+  ]; // no null separator: other packs scan options[i].content and break on null (comfyui-wd14-tagger)
+}
+
+function privateFiles(node, isLoad) {
+  if (!isLoad) {
+    const l = node.properties?.[P_LAST];
+    if (!l?.filename) return null;
+    const files = Array.isArray(l.files) && l.files.length ? l.files : [l.filename];
+    return { type: l.type || "output", subfolder: l.subfolder || "", files };
+  }
+  let v = String(imageWidget(node)?.value ?? "");
+  if (v.endsWith("]") && v.includes(" [")) v = v.slice(0, v.lastIndexOf(" ["));
+  if (!v) return null;
+  const cut = v.lastIndexOf("/");
+  return { type: "input", subfolder: cut < 0 ? "" : v.slice(0, cut), files: [cut < 0 ? v : v.slice(cut + 1)] };
+}
+
 // ---- API for other GeN13 nodes (Load Latest Image) ------------------------------
 // attachPrivacy(node): add the preview / privacy widgets and panel (call last in onNodeCreated)
 // setPreviewImage(node, img, [w, h]): show a loaded HTMLImageElement; clearPreviewImage(node)
@@ -938,6 +999,10 @@ export function installPrivacyHooks(nodeType) {
 app.registerExtension({
   name: "gen13.private_image",
 
+  getNodeMenuItems(node) {
+    return imageMenuItems(node);
+  },
+
   beforeRegisterNodeDef(nodeType, nodeData) {
     if (!NODE_IDS.includes(nodeData.name)) return;
     const isLoad = nodeData.name === LOAD_ID;
@@ -951,6 +1016,7 @@ app.registerExtension({
     };
 
     installPrivacyHooks(nodeType);
+    registerImageMenu(nodeData.name, (node) => privateFiles(node, isLoad));
     if (isLoad) {
       const onConfigure = nodeType.prototype.onConfigure;
       nodeType.prototype.onConfigure = function () {
@@ -968,7 +1034,8 @@ app.registerExtension({
         const im = output?.images?.[0];
         if (!im) return;
         // remember the last result so switching workflow tabs (the node is rebuilt) shows it again
-        setProp(this, P_LAST, { type: im.type || "output", filename: im.filename, subfolder: im.subfolder || "" });
+        const extra = Array.isArray(output?.g13_files) && output.g13_files.length ? output.g13_files : [im.filename];
+        setProp(this, P_LAST, { type: im.type || "output", filename: im.filename, subfolder: im.subfolder || "", files: extra });
         loadThumb(this, im.type || "output", im.filename, im.subfolder || "");
       };
       const onConfigure = nodeType.prototype.onConfigure;

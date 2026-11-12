@@ -336,6 +336,20 @@ def _preview_allowed(path):
         except ValueError:      # 不同磁碟代號
             continue
     return False
+def _view_ref(path):
+    """path 在 output / input / temp 內時回傳 /view 用的 type 與 subfolder,否則 None(右鍵不給存圖)。"""
+    rp = _real(path)
+    for kind in ("output", "input", "temp"):
+        try:
+            root = _real(folder_paths.get_directory_by_type(kind))
+            if os.path.commonpath([rp, root]) == root:
+                sub = os.path.relpath(os.path.dirname(os.path.realpath(path)), os.path.realpath(folder_paths.get_directory_by_type(kind)))
+                return {"type": kind, "subfolder": "" if sub == "." else sub.replace("\\", "/")}
+        except (ValueError, TypeError):
+            continue
+    return None
+
+
 _PEEKED = {}            # path -> 最後一次由 _peek 回報的時間
 _PEEKED_MAX = 256
 _PEEKED_LOCK = threading.Lock()
@@ -392,7 +406,8 @@ def _peek(q):
             continue
         _allow_thumb(path)
         return {"ok": True, "filename": os.path.basename(path), "path": path,
-                "position": n + 1, "total": total, "mtime": mtime, "width": w, "height": h}
+                "position": n + 1, "total": total, "mtime": mtime, "width": w, "height": h,
+                "view": _view_ref(path)}
     return {"ok": False, "error": "no readable image", "total": total}
 
 

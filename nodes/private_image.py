@@ -247,6 +247,7 @@ class SaveImagePrivate:
 
         counter = _next_counter(full, name)
         results = []
+        first_files = []  # every file of the first image (PNG + JPG gives two), for the right-click Save Image
         for image in images:
             arr = np.clip(255.0 * image.cpu().numpy(), 0, 255).astype(np.uint8)
             im = Image.fromarray(arr)
@@ -276,12 +277,14 @@ class SaveImagePrivate:
                     kw["exif"] = exif
                 wim.save(os.path.join(full, base + ".webp"), "WEBP", **kw)
                 files.append(base + ".webp")
+            if not results:
+                first_files = list(files)
             results.append({"filename": files[0], "subfolder": sub, "type": "output"})
             counter += 1
 
         print("[Save Image Private (GeN13)] %s%s" % (
             results[0]["filename"], "" if len(results) == 1 else " +%d" % (len(results) - 1)))
-        return {"ui": {"images": results},
+        return {"ui": {"images": results, "g13_files": first_files},
                 "result": (images, int(images.shape[2]), int(images.shape[1]))}
 
 

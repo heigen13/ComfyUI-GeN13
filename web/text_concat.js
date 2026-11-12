@@ -103,6 +103,25 @@ function maxLinked(node) {
   return m;
 }
 
+// While a link is dragged onto the node (Nodes 1.0): the text_NN input of the box row under the
+// mouse, as findInputByType returns it ({ index, slot }), or null to keep the stock choice.
+// rowsOf(node) lists the visible boxes: { name, top, end } in node coordinates
+function boxUnderLink(node, type, rowsOf) {
+  const lc = app.canvas?.linkConnector;
+  if (vueMode() || !lc?.isConnecting || lc.state?.connectingTo !== "input") return null;
+  if (!globalThis.LiteGraph?.isValidConnection?.(type, "STRING")) return null;
+  const y = (app.canvas.graph_mouse?.[1] ?? NaN) - node.pos[1];
+  const rows = rowsOf(node);
+  for (let k = 0; k < rows.length; k++) {
+    const next = rows[k + 1]?.top ?? rows[k].end;
+    if (y >= rows[k].top && y < next) {
+      const index = node.inputs?.findIndex((s) => s.name === rows[k].name) ?? -1;
+      if (index >= 0) return { index, slot: node.inputs[index] };
+    }
+  }
+  return null;
+}
+
 function vueMode() {
   return !!globalThis.LiteGraph?.vueNodesMode;
 }
@@ -307,9 +326,49 @@ app.registerExtension({
           inp.boundingRect[1] = this.pos[1] + y - 10;
           inp.boundingRect[3] = 20;
         }
-        // on_NN 的接點與綠點同列且排在前面,會先吃掉點擊 → 由 patchCanvas 的命中測試先找文字接點
+        // on_NN shares this row and comes first in the input list, so the stock hit test takes it (unlinked)
+        // and Ctrl+Alt+click can't break the box's link. A zero hit box hands every click to text_NN:
+        // click, drag and Ctrl+Alt+click then work as on a stock linked input (patchCanvas stays as fallback)
+        const onSlot = this.inputs?.find((s) => s.name === `on_${nn}`);
+        if (onSlot?.boundingRect) {
+          onSlot.boundingRect[2] = 0;
+          onSlot.boundingRect[3] = 0;
+        }
       }
       return r;
+    };
+
+    // Nodes 1.0: on a linked box's row the stock lookup finds on_NN first (it comes first in the input
+    // list), so a link dropped there was refused (BOOLEAN) and went to the next empty box; hand back text_NN
+    const getInputOnPos = nodeType.prototype.getInputOnPos;
+    nodeType.prototype.getInputOnPos = function (pos) {
+      const s = getInputOnPos?.apply(this, arguments);
+      if (vueMode()) return s;
+      const m = (s?.name ?? "").match(/^on_(\d\d)$/);
+      if (m) {
+        const tx = this.inputs?.find((x) => x.name === `text_${m[1]}`);
+        if (tx && inLinked(this, tx)) return tx;
+      }
+      return s;
+    };
+
+    // Nodes 1.0: a link dropped on a box's rows (its #NN ON/OFF row, or the text area) goes to that
+    // box's text_NN. Where the spot has no STRING slot (the ON/OFF switch is BOOLEAN) the frontend asks
+    // findInputByType, which gave the first empty box, so a linked box further down could not be replaced
+    // (asked first by the findInputByType wrapper in g13_convert.js, before its first-empty-box rule)
+    nodeType.prototype.g13BoxUnderLink = function (type) {
+      return boxUnderLink(this, type, (node) => {
+        const rows = [];
+        for (let i = 1; i <= MAX; i++) {
+          const n2 = String(i).padStart(2, "0");
+          const on = w(node, `on_${n2}`);
+          if (!on || on.hidden || typeof on.y !== "number") continue;
+          const tx = w(node, `text_${n2}`);
+          const end = tx && !tx.hidden && typeof tx.y === "number" ? tx.y + (tx.computedHeight ?? 0) : on.y + (on.computedHeight ?? 24);
+          rows.push({ name: `text_${n2}`, top: on.y, end });
+        }
+        return rows;
+      });
     };
 
     // the stock computeSize counts every output as a top row; box outputs are not rows

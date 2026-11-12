@@ -37,7 +37,7 @@ Run 按钮旁的实时监控栏。RUN 显示正在执行的节点、耗时、整
 
 ### Text Switch：切换提示词，串接不限数量
 
-直接在有标题的框里打提示词，选一框输出。多个并排用 chain 串接，框数不限；编号一路接续，由第一个或画布任何角落的 Remote Text Switch 选框。`auto next` 每次送出自动跳到下一个有内容的框，而且只有选中那一框的上游会运行。第一个节点有选号栏 ‹ #07 标题 ›，串接再长也看得到选中哪一框，‹ › 自动略过空白框。已选中的 #NN 再按一次可折叠，EXPAND ALL／COLLAPSE ALL 整条串接一起动，右键 → Clear all boxes 清空单个节点，把 chain 输出拖到空白处会自动长出下一个并连好。
+直接在有标题的框里打提示词，选一框输出。多个并排用 chain 串接，框数不限；编号一路接续，由第一个或画布任何角落的 Remote Text Switch 选框。`auto next` 每次送出自动跳到下一个有内容的框，而且只有选中那一框的上游会运行。串接的每一个节点都有选号栏 ‹ #07 标题 ›，在任何一个节点选都会改整条串接，串接再长也看得到选中哪一框，‹ › 自动略过空白框。已选中的 #NN 再按一次可折叠，EXPAND ALL／COLLAPSE ALL 整条串接一起动，右键 → Clear all boxes 清空单个节点，把 chain 输出拖到空白处会自动长出下一个并连好。
 
 <p align="center"><img src="docs/textswitch.gif" alt="Text Switch 动画演示" width="80%"></p>
 
@@ -45,7 +45,7 @@ Run 按钮旁的实时监控栏。RUN 显示正在执行的节点、耗时、整
 
 ### 隐私图片节点：屏幕共享不怕露图
 
-Load、Save、Preview Image Private 的节点预览可以盖上马赛克、毛玻璃、渐变、色板或纯色，按住预览图才显示原图。图片本身完全不会被改动，直播或共享屏幕都安心。
+Load、Save、Preview Image Private 的节点预览可以盖上马赛克、毛玻璃、渐变、色板或纯色，按住预览图才显示原图，右键 → Open Image／Save Image 可打开或下载原文件。图片本身完全不会被改动，直播或共享屏幕都安心。
 
 <p align="center"><img src="docs/privacy.gif" alt="隐私遮罩动画演示" width="80%"></p>
 
@@ -59,7 +59,7 @@ Load、Save、Preview Image Private 的节点预览可以盖上马赛克、毛�
 
 ### Degrease：皮肤干净，五官不动
 
-去除生成人像与视频常见的油腻感与过度细节。六种效果，每一种都从 0（关闭）到 100（全开）：去斑、磨皮、去油光、匀肤、减立体、冷白皮（肤色往偏白、偏冷收，唇色保留）。眼睛、睫毛、眉毛、嘴唇自动保护，只处理皮肤。
+去除生成人像与视频常见的油腻感与过度细节。六种效果，每一种都从 0（关闭）到 100（全开）：去斑、磨皮、去油光、匀肤、减立体、冷白皮（脸与身体等量提亮，黄收得比红多、偏粉白，往脖子与发际自然晕开，唇色保留）。眼睛、睫毛、眉毛、嘴唇自动保护，只处理皮肤。
 
 <p align="center"><img src="docs/degrease.jpg" alt="Degrease 从 0 到 100 的效果" width="100%"></p>
 
@@ -79,7 +79,7 @@ Load、Save、Preview Image Private 的节点预览可以盖上马赛克、毛�
 
 ### 连线更快
 
-把连线放到空白处，符合该接点的 GeN13 节点会排在搜索框与连线菜单最前面，连线也会落在该接的输入（Trigger → Counter 的 `reset`、Remote Text Switch → Text Switch 的 `select_num`）。在内置的 Load／Save／Preview Image 或 Primitive 上右键，可原地转换成 Private 或 Remote 版，设置与连线都保留。两项都可以在“设置 → GeN13 → 连线”关闭。
+把连线放到空白处，符合该接点的 GeN13 节点会排在搜索框与连线菜单最前面，连线也会落在该接的输入（Trigger → Counter 的 `reset`、Remote Text Switch → Text Switch 的 `select_num`）。在 Text Switch 与 Text Concatenate 上，连线放在哪一框就接到那一框，已接线的框也能直接换掉。在内置的 Load／Save／Preview Image 或 Primitive 上右键，可原地转换成 Private 或 Remote 版，设置与连线都保留。两项都可以在“设置 → GeN13 → 连线”关闭。
 
 ## 安装
 
@@ -131,10 +131,10 @@ pip install -r ComfyUI-GeN13/requirements.txt
 
 | 节点 | 功能 |
 |---|---|
-| **Text Switch** | 每个节点最多 25 个可命名、可折叠的提示词框，串接后数量不限；第一个节点的选号栏 ‹ ›、`auto next` 与 `select_num`（INT 输入）可控制选框。右键 → Clear all boxes 清空。 |
+| **Text Switch** | 每个节点最多 25 个可命名、可折叠的提示词框，串接后数量不限；串接每一个节点都有的选号栏 ‹ ›、`auto next` 与 `select_num`（INT 输入）可控制选框。右键 → Clear all boxes 清空。 |
 | **Text Concatenate** | 在框内打字并串接，各框可开关、可独奏，空白框自动略过。 |
 | **Prompt Cache** | 把上游文字（如 LLM 写的脚本）保存为文件，之后不必加载上游模型就能重用；保留一代自动备份与不限数量的收藏。 |
-| **Show Any** / **Show Any Lite** | 任何类型都能接，显示并直通输出；有剪切、复制、粘贴按钮，内容随工作流保存。 |
+| **Show Any** / **Show Any Lite** | 任何类型都能接，显示并直通输出；有剪切、复制、粘贴按钮，内容随工作流保存。Show Any 可手动编辑（MANUAL），切到 AUTO 再切回来，上游文字没变时会找回手打的内容。 |
 
 ### 工具与遥控
 
@@ -150,7 +150,7 @@ pip install -r ComfyUI-GeN13/requirements.txt
 ## 备注
 
 - 节点说明以英文为主，附繁体中文、简体中文与日文翻译：ComfyUI 语言设为其中一种时自动切换。
-- 在 ComfyUI 0.40 的经典画布（Nodes 1.0）开发与测试；图片预览也支持 Nodes 2.0。
+- 在 ComfyUI 0.40 的经典画布（Nodes 1.0）、ComfyUI 前端 1.58 的深色与浅色主题开发与测试；图片预览也支持 Nodes 2.0。
 - Remote 与 Text Switch 的图为示意图；隐私遮罩、Color Match、Degrease、Color Grade、Color Wheels 的范例都是节点实际输出，PREVIEW 动图是实际预览框逐步录制，资源监控的图是实际监控栏套上示范数值。
 
 ## 赞助

@@ -37,7 +37,7 @@ Put a Remote Int / Float / String / Boolean next to every place that needs the s
 
 ### Text Switch: switch prompts, chain without limits
 
-Type prompts straight into named boxes and output the one you pick. Chain nodes side by side for as many boxes as you need; numbering continues across the chain and the first node, or a Remote Text Switch anywhere on the canvas, picks the box. `auto next` steps to the next filled box on every queue, and only the selected box's upstream runs. The first node has a pick row, ‹ #07 title ›, so the selected box stays in view even in a long chain; ‹ › skip empty boxes. Click a selected #NN again to fold it, EXPAND ALL / COLLAPSE ALL act on the whole chain, right-click → Clear all boxes empties one node, and dragging the chain output onto empty canvas adds the next node already linked.
+Type prompts straight into named boxes and output the one you pick. Chain nodes side by side for as many boxes as you need; numbering continues across the chain and the first node, or a Remote Text Switch anywhere on the canvas, picks the box. `auto next` steps to the next filled box on every queue, and only the selected box's upstream runs. Every node of the chain has a pick row, ‹ #07 title ›, and picking on any of them sets the whole chain, so the selected box stays in view even in a long chain; ‹ › skip empty boxes. Click a selected #NN again to fold it, EXPAND ALL / COLLAPSE ALL act on the whole chain, right-click → Clear all boxes empties one node, and dragging the chain output onto empty canvas adds the next node already linked.
 
 <p align="center"><img src="docs/textswitch.gif" alt="Text Switch demo" width="80%"></p>
 
@@ -45,7 +45,7 @@ Type prompts straight into named boxes and output the one you pick. Chain nodes 
 
 ### Private image nodes: screen-share without showing your images
 
-Load, Save and Preview Image Private cover the node preview with a mosaic, frosted glass, gradient, palette or solid color. Press and hold the preview to peek at the original. The image itself is never changed, so streaming or sharing your screen is safe.
+Load, Save and Preview Image Private cover the node preview with a mosaic, frosted glass, gradient, palette or solid color. Press and hold the preview to peek at the original, and right-click → Open Image / Save Image for the original file. The image itself is never changed, so streaming or sharing your screen is safe.
 
 <p align="center"><img src="docs/privacy.gif" alt="Privacy demo" width="80%"></p>
 
@@ -59,7 +59,7 @@ Generated video often turns bluer or warmer as it plays. Color Match Temporal pu
 
 ### Degrease: clean skin, untouched features
 
-Removes the greasy, over-detailed look of generated portraits and video. Six effects, each from 0 (off) to 100 (full): deblemish, smooth, deshine, even tone, decontour and cool fair, which moves skin toward a lighter, cooler tone and keeps the lips' color. Eyes, lashes, brows and lips are protected, and only skin is touched.
+Removes the greasy, over-detailed look of generated portraits and video. Six effects, each from 0 (off) to 100 (full): deblemish, smooth, deshine, even tone, decontour and cool fair, which lightens face and body evenly, takes out more yellow than red for a fair, pinkish tone, blends into the neck and hairline, and keeps the lips' color. Eyes, lashes, brows and lips are protected, and only skin is touched.
 
 <p align="center"><img src="docs/degrease.jpg" alt="Degrease effects from 0 to 100" width="100%"></p>
 
@@ -79,7 +79,7 @@ Removes the greasy, over-detailed look of generated portraits and video. Six eff
 
 ### Faster wiring
 
-Drop a link on empty canvas and the GeN13 nodes that fit that slot are listed first, in both the search box and the link menu, and the link lands on the input it is meant for (Trigger → Counter `reset`, Remote Text Switch → Text Switch `select_num`). Right-click a built-in Load / Save / Preview Image or a Primitive to convert it in place to the Private or Remote version, settings and links kept. Both can be turned off in Settings → GeN13 → Links.
+Drop a link on empty canvas and the GeN13 nodes that fit that slot are listed first, in both the search box and the link menu, and the link lands on the input it is meant for (Trigger → Counter `reset`, Remote Text Switch → Text Switch `select_num`). On Text Switch and Text Concatenate, a link dropped on a box goes to that box, even when it is already linked. Right-click a built-in Load / Save / Preview Image or a Primitive to convert it in place to the Private or Remote version, settings and links kept. Both can be turned off in Settings → GeN13 → Links.
 
 ## Install
 
@@ -131,10 +131,10 @@ Optional: the `nvidia_rtx_vsr` upscale method in **Resize** needs the `nvidia-vf
 
 | Node | What it does |
 |---|---|
-| **Text Switch** | Up to 25 named, collapsible prompt boxes per node; chain nodes for more. A pick row ‹ › on the first node, `auto next` and `select_num` (INT input) drive the selection. Right-click → Clear all boxes. |
+| **Text Switch** | Up to 25 named, collapsible prompt boxes per node; chain nodes for more. A pick row ‹ › on every node of the chain, `auto next` and `select_num` (INT input) drive the selection. Right-click → Clear all boxes. |
 | **Text Concatenate** | Type text in boxes and join them; per-box on/off and solo, empty boxes skipped. |
 | **Prompt Cache** | Saves upstream text (for example an LLM-written script) to a file and replays it later without loading the upstream model. One rolling backup plus any number of favorites. |
-| **Show Any** / **Show Any Lite** | Accept any type, display it and pass it through. Cut / copy / paste buttons; text is saved with the workflow. |
+| **Show Any** / **Show Any Lite** | Accept any type, display it and pass it through. Cut / copy / paste buttons; text is saved with the workflow. Show Any can be edited by hand (MANUAL); switching to AUTO and back brings your edit back while the upstream text is unchanged. |
 
 ### Utilities and remotes
 
@@ -150,7 +150,7 @@ Optional: the `nvidia_rtx_vsr` upscale method in **Resize** needs the `nvidia-vf
 ## Notes
 
 - Tooltips and descriptions are in English, with translations in Traditional Chinese, Simplified Chinese and Japanese, shown when the ComfyUI language is set to one of them.
-- Built and tested on ComfyUI 0.40 with the classic canvas (Nodes 1.0). Nodes 2.0 is supported for the image previews.
+- Built and tested on ComfyUI 0.40 with the classic canvas (Nodes 1.0), on ComfyUI frontend 1.58 in both dark and light themes. Nodes 2.0 is supported for the image previews.
 - The Remote and Text Switch pictures are diagrams; the privacy, color match, degrease, Color Grade and Color Wheels examples are real node output, the PREVIEW clip is the real window recorded step by step, and the monitor pictures are the real strip drawn with sample readings.
 
 ## Support

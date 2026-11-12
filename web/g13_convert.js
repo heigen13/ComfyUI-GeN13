@@ -301,6 +301,9 @@ function targetSlots(nodeType) {
   const byType = P.findInputByType;
   if (typeof byType === "function") {
     P.findInputByType = function (type) {
+      // a node can name the input under the dragged link itself (Text Concatenate, Text Switch box rows)
+      const box = this.g13BoxUnderLink?.(type);
+      if (box) return box;
       const i = targetInput(this, type);
       return i >= 0 ? { index: i, slot: this.inputs[i] } : byType.apply(this, arguments);
     };
@@ -326,6 +329,9 @@ function targetSlots(nodeType) {
 
 app.registerExtension({
   name: "gen13.convert",
+  getNodeMenuItems(node) {
+    return convertMenuItems(node);
+  },
   setup() {
     const tryPatch = () => patchLinkConnector(app.canvas);
     tryPatch();
@@ -377,12 +383,13 @@ export { swapNode, setW, wv, channelFor, NAMES, REMOTE_FOR, addMenu };
 function addMenu(nodeType, extra) {
   if (!nodeType?.prototype || nodeType.prototype._g13convert) return;
   nodeType.prototype._g13convert = true;
-  const onMenu = nodeType.prototype.getExtraMenuOptions;
-  nodeType.prototype.getExtraMenuOptions = function (canvas, options) {
-    const r = onMenu?.apply(this, arguments);
-    const items = extra ? extra(this) : conversionsFor(this);
-    // no null separator: other packs scan options[i].content and break on null (comfyui-wd14-tagger)
-    if (items.length) options.unshift(...items.map(([content, callback]) => ({ content, callback })));
-    return r;
-  };
+  // the items themselves come from getNodeMenuItems below (the frontend's context menu API);
+  // patching getExtraMenuOptions is deprecated
+  nodeType.prototype._g13menu = extra ?? conversionsFor;
+}
+
+// no null separator: other packs scan options[i].content and break on null (comfyui-wd14-tagger)
+function convertMenuItems(node) {
+  const items = node?._g13menu?.(node) ?? [];
+  return items.map(([content, callback]) => ({ content, callback }));
 }

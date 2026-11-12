@@ -10,6 +10,7 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { allNodes } from "./g13_mode.js";
+import { pick } from "./g13_i18n.js";
 
 const NODE_ID = "GenPromptCacheGeN13";
 
@@ -74,6 +75,15 @@ async function saveFavorite(node) {
 app.registerExtension({
   name: "gen13.prompt_cache",
 
+  // right-click items via the frontend's context menu API (patching getExtraMenuOptions is deprecated)
+  getNodeMenuItems(node) {
+    if (node?.comfyClass !== NODE_ID) return [];
+    return [
+      { content: pick("Save favorite", "儲存最愛", "保存收藏", "お気に入りに保存"), callback: () => saveFavorite(node) },
+      { content: pick("Refresh cache file list", "重新整理快取清單", "刷新缓存文件列表", "キャッシュ一覧を更新"), callback: () => refreshReadFileList() },
+    ];
+  },
+
   setup() {
     api.addEventListener("execution_success", refreshReadFileList);
   },
@@ -86,15 +96,6 @@ app.registerExtension({
       onCreated?.apply(this, arguments);
       // serialize: false keeps the button out of the prompt / API export
       this.addWidget("button", "Save favorite", null, () => saveFavorite(this), { serialize: false });
-    };
-
-    const onMenu = nodeType.prototype.getExtraMenuOptions;
-    nodeType.prototype.getExtraMenuOptions = function (canvas, options) {
-      onMenu?.apply(this, arguments);
-      options.push(
-        { content: "Save favorite", callback: () => saveFavorite(this) },
-        { content: "Refresh cache file list", callback: () => refreshReadFileList() },
-      );
     };
   },
 });

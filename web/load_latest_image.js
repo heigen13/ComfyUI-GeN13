@@ -18,6 +18,7 @@ import { allNodes } from "./g13_mode.js";
 import {
   attachPrivacy,
   clearPreviewImage,
+  registerImageMenu,
   installPrivacyHooks,
   setPreviewImage,
   setPreviewSize,
@@ -73,6 +74,7 @@ async function refresh(node) {
   }
   if (seq !== node._g13seq) return; // a newer request is running
 
+  node._g13view = data.ok && data.view ? { ...data.view, files: [data.filename] } : null;
   if (!data.ok) {
     node._g13key = null;
     setLabel(node, `${refreshWord()}: ${errText(data.error)}`);
@@ -151,6 +153,7 @@ app.registerExtension({
     };
 
     installPrivacyHooks(nodeType);
+    registerImageMenu(NODE_ID, (node) => node._g13view);
     const onConfigure = nodeType.prototype.onConfigure;
     nodeType.prototype.onConfigure = function () {
       const r = onConfigure?.apply(this, arguments);

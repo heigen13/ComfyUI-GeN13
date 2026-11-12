@@ -112,9 +112,38 @@ export function allNodes(root) {
   return out;
 }
 
-// light color palette in use (the frontend puts .dark-theme on <html> only for dark palettes)
+// dark color palette in use. Frontend 1.57 and older put .dark-theme on <html>; 1.58 dropped it and
+// sets style="color-scheme: dark | light" on <html> instead (paletteColorScheme). GeN13 keeps its own
+// class .g13-dark on <html> in step with either one; all GeN13 CSS writes its light overrides as
+// :root:not(.g13-dark), so a frontend change only needs this one place.
+function paletteDark() {
+  const de = document.documentElement;
+  if (de.classList.contains("dark-theme")) return true;
+  const cs = String(de.style.colorScheme || "").trim();
+  if (cs) return cs !== "light";
+  // neither: judge by the palette's menu background (dark palettes have a dark menu)
+  const bg = (de.style.getPropertyValue("--comfy-menu-bg") || "").trim();
+  const m = bg.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (m) {
+    const h = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+    return 0.299 * r + 0.587 * g + 0.114 * b < 128;
+  }
+  return true; // nothing set yet: dark is the default palette
+}
+function syncDarkClass() {
+  const de = document.documentElement;
+  const d = paletteDark();
+  if (de.classList.contains("g13-dark") !== d) de.classList.toggle("g13-dark", d);
+}
+if (typeof document !== "undefined" && document.documentElement) {
+  syncDarkClass();
+  new MutationObserver(syncDarkClass).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+}
+
+// light color palette in use
 export function isLight() {
-  return !document.documentElement.classList.contains("dark-theme");
+  return !paletteDark();
 }
 
 // ---- links without the deprecated slot getters --------------------------------------------------

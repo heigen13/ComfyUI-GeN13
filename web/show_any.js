@@ -19,6 +19,10 @@
 //     only sets node.properties.g13_up and the info line turns into UPSTREAM CHANGED; SYNC copies the
 //     latest upstream into the box. In MANUAL the content is sent with MANUAL_MARK in front so the
 //     back end knows; AUTO while linked still sends "".
+//   - MANUAL -> AUTO keeps the typed text in node.properties.g13_manual { text, base } (saved with the
+//     workflow, per node). AUTO -> MANUAL brings it back while the upstream is still the one it was
+//     typed on (base); after a run with a different upstream (e.g. another Text Switch #NN) the box
+//     keeps the new upstream and the old text is dropped.
 //   - clipboard API needs a secure page (127.0.0.1 or https); otherwise COPY / CUT fall back to
 //     execCommand and PASTE focuses the box so Ctrl+V works.
 
@@ -62,21 +66,21 @@ const CSS = `
 .g13st-seg button:hover{color:#ddd}
 .g13st-seg button.g13st-on{background:#35d0ff;color:#0b2a33}
 /* light theme (Comfy.ColorPalette light): the dark look above stays as is */
-:root:not(.dark-theme) .g13st-ta{background:#ececec!important;border-color:#cfcfcf!important;color:#222!important}
-:root:not(.dark-theme) .g13st-ta:focus{border-color:#0a8fb8!important}
-:root:not(.dark-theme) .g13st-ta.g13st-ro{color:#444!important}
-:root:not(.dark-theme) .g13st-inf{color:#666}
-:root:not(.dark-theme) .g13st-bt{background:#d4d4d4;border-color:#bdbdbd;color:#444}
-:root:not(.dark-theme) .g13st-bt:hover{color:#000;border-color:#888}
-:root:not(.dark-theme) .g13st-bt.g13st-ok{background:#35d0ff;border-color:#35d0ff;color:#0b2a33}
-:root:not(.dark-theme) .g13st-bt.g13st-sync{border-color:#0a8fb866;color:#0a8fb8}
-:root:not(.dark-theme) .g13st-inf.g13st-up{color:#0a8fb8}
-:root:not(.dark-theme) .g13st-inf.g13st-up::before{background:#0a8fb8}
-:root:not(.dark-theme) .g13st-ed{background:#d4d4d4;border-color:#bdbdbd;color:#555}
-:root:not(.dark-theme) .g13st-seg{border-color:#aaa}
-:root:not(.dark-theme) .g13st-seg button{color:#555}
-:root:not(.dark-theme) .g13st-seg button:hover{color:#000}
-:root:not(.dark-theme) .g13st-seg button.g13st-on{background:#35d0ff;color:#0b2a33}
+:root:not(.g13-dark) .g13st-ta{background:#ececec!important;border-color:#cfcfcf!important;color:#222!important}
+:root:not(.g13-dark) .g13st-ta:focus{border-color:#0a8fb8!important}
+:root:not(.g13-dark) .g13st-ta.g13st-ro{color:#444!important}
+:root:not(.g13-dark) .g13st-inf{color:#666}
+:root:not(.g13-dark) .g13st-bt{background:#d4d4d4;border-color:#bdbdbd;color:#444}
+:root:not(.g13-dark) .g13st-bt:hover{color:#000;border-color:#888}
+:root:not(.g13-dark) .g13st-bt.g13st-ok{background:#35d0ff;border-color:#35d0ff;color:#0b2a33}
+:root:not(.g13-dark) .g13st-bt.g13st-sync{border-color:#0a8fb866;color:#0a8fb8}
+:root:not(.g13-dark) .g13st-inf.g13st-up{color:#0a8fb8}
+:root:not(.g13-dark) .g13st-inf.g13st-up::before{background:#0a8fb8}
+:root:not(.g13-dark) .g13st-ed{background:#d4d4d4;border-color:#bdbdbd;color:#555}
+:root:not(.g13-dark) .g13st-seg{border-color:#aaa}
+:root:not(.g13-dark) .g13st-seg button{color:#555}
+:root:not(.g13-dark) .g13st-seg button:hover{color:#000}
+:root:not(.g13-dark) .g13st-seg button.g13st-on{background:#35d0ff;color:#0b2a33}
 `;
 
 const S = 'fill="none" stroke="currentColor" stroke-width="1.2"';
@@ -290,10 +294,22 @@ function makeEdit(node) {
       e.stopPropagation();
       const p = node.properties || (node.properties = {});
       if ((p.g13_edit || "AUTO") === mode) return;
+      const isLinked = linked(node, "any");
       p.g13_edit = mode;
       if (mode === "AUTO") {
-        // back to mirroring: the box shows the latest upstream again
-        if (linked(node, "any") && p.g13_up != null) setContent(node, String(p.g13_up));
+        // keep the typed text and the upstream it was based on, then mirror the latest upstream again
+        if (isLinked && p.g13_up != null) {
+          p.g13_manual = { text: textOf(node), base: p.g13_synced ?? p.g13_up };
+          setContent(node, String(p.g13_up));
+        }
+      } else {
+        // same upstream as when it was typed (e.g. same Text Switch #NN): bring the typed text back;
+        // the upstream changed in between: start from the new upstream, the old text is dropped
+        const m = p.g13_manual;
+        if (isLinked && m && p.g13_up != null) {
+          if (m.base === p.g13_up) setContent(node, String(m.text ?? ""));
+          else delete p.g13_manual;
+        }
       }
       p.g13_synced = p.g13_up; // the box starts from the current upstream
       update(node);
@@ -380,15 +396,14 @@ function dropContentSlot(node) {
 app.registerExtension({
   name: "gen13.show_any",
 
+  // right-click items via the frontend's context menu API (patching getExtraMenuOptions is deprecated)
+  getNodeMenuItems(node) {
+    if (node?.comfyClass !== NODE_ID) return [];
+    return [{ content: convertLabel("Show Any Lite"), callback: () => g13SwapShowAny(node, "ShowAnyLiteGeN13") }];
+  },
+
   beforeRegisterNodeDef(nodeType, nodeData) {
     if (nodeData.name !== NODE_ID) return;
-
-    const getMenu = nodeType.prototype.getExtraMenuOptions;
-    nodeType.prototype.getExtraMenuOptions = function (canvas, options) {
-      const r = getMenu?.apply(this, arguments);
-      options.unshift({ content: convertLabel("Show Any Lite"), callback: () => g13SwapShowAny(this, "ShowAnyLiteGeN13") });
-      return r;
-    };
 
     const onCreated = nodeType.prototype.onNodeCreated;
     nodeType.prototype.onNodeCreated = function () {
@@ -413,9 +428,10 @@ app.registerExtension({
           ta.addEventListener("paste", () => setTimeout(() => update(node), 0));
         }
         // linked: the box only mirrors the upstream text for display and saving; send a constant
+        // reads cw, not this: other extensions (e.g. presetText.js) wrap serializeValue and call it unbound
         cw.serializeValue = function () {
-          if (!linked(node, "any")) return this.value;
-          return isManual(node) ? MANUAL_MARK + String(this.value ?? "") : "";
+          if (!linked(node, "any")) return cw.value;
+          return isManual(node) ? MANUAL_MARK + String(cw.value ?? "") : "";
         };
         const cb = cw.callback;
         cw.callback = function () {

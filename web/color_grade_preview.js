@@ -79,8 +79,8 @@ const CSS = `
 .g13cg-f .r{margin-left:auto}
 .g13cg-g{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;color:var(--ink3);display:flex;align-items:flex-end;justify-content:flex-end;touch-action:none}
 /* light theme (Comfy.ColorPalette light): the dark look above stays as is */
-:root:not(.dark-theme) .g13cg-win{--w:#f2f2f2;--wh:#e6e6e6;--l1:#c8c8c8;--l2:#a8a8a8;--ink:#222;--ink2:#555;--ink3:#888;--bg:#cfcfcf;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-:root:not(.dark-theme) .g13cg-seg .g13cg-b.on,:root:not(.dark-theme) .g13cg-chain .g13cg-b.on{color:#fff}
+:root:not(.g13-dark) .g13cg-win{--w:#f2f2f2;--wh:#e6e6e6;--l1:#c8c8c8;--l2:#a8a8a8;--ink:#222;--ink2:#555;--ink3:#888;--bg:#cfcfcf;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+:root:not(.g13-dark) .g13cg-seg .g13cg-b.on,:root:not(.g13-dark) .g13cg-chain .g13cg-b.on{color:#fff}
 `;
 
 const SVG_X = '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 2L10 10M10 2L2 10" stroke="currentColor" stroke-width="1.6"/></svg>';

@@ -60,20 +60,20 @@ const CSS = `
 .g13tr-adv .g13tr-seg button.on{background:#35d0ff;color:#0b2a33}
 .g13tr-adv.g13tr-dim .g13tr-seg{opacity:.45;pointer-events:none}
 /* light theme (Comfy.ColorPalette light): the dark look above stays as is */
-:root:not(.dark-theme) .g13tr-row{background:#d4d4d4;border-color:#bdbdbd}
-:root:not(.dark-theme) .g13tr-row button{color:#555}
-:root:not(.dark-theme) .g13tr-row button:hover{color:#000;background:#c8c8c8}
-:root:not(.dark-theme) .g13tr-row button:active{background:#bdbdbd}
-:root:not(.dark-theme) .g13tr-row .g13tr-prev{border-right-color:#bdbdbd}
-:root:not(.dark-theme) .g13tr-row .g13tr-next{border-left-color:#bdbdbd}
-:root:not(.dark-theme) .g13tr-row.g13tr-off .g13tr-num{background:#bbb;color:#555}
-:root:not(.dark-theme) .g13tr-ttl{color:#222}
-:root:not(.dark-theme) .g13tr-ttl.g13tr-dim{color:#777}
-:root:not(.dark-theme) .g13tr-adv{background:#d4d4d4;border-color:#bdbdbd;color:#555}
-:root:not(.dark-theme) .g13tr-adv .g13tr-seg{border-color:#aaa}
-:root:not(.dark-theme) .g13tr-adv .g13tr-seg button{color:#555}
-:root:not(.dark-theme) .g13tr-adv .g13tr-seg button:hover{color:#000}
-:root:not(.dark-theme) .g13tr-adv .g13tr-seg button.on{background:#35d0ff;color:#0b2a33}
+:root:not(.g13-dark) .g13tr-row{background:#d4d4d4;border-color:#bdbdbd}
+:root:not(.g13-dark) .g13tr-row button{color:#555}
+:root:not(.g13-dark) .g13tr-row button:hover{color:#000;background:#c8c8c8}
+:root:not(.g13-dark) .g13tr-row button:active{background:#bdbdbd}
+:root:not(.g13-dark) .g13tr-row .g13tr-prev{border-right-color:#bdbdbd}
+:root:not(.g13-dark) .g13tr-row .g13tr-next{border-left-color:#bdbdbd}
+:root:not(.g13-dark) .g13tr-row.g13tr-off .g13tr-num{background:#bbb;color:#555}
+:root:not(.g13-dark) .g13tr-ttl{color:#222}
+:root:not(.g13-dark) .g13tr-ttl.g13tr-dim{color:#777}
+:root:not(.g13-dark) .g13tr-adv{background:#d4d4d4;border-color:#bdbdbd;color:#555}
+:root:not(.g13-dark) .g13tr-adv .g13tr-seg{border-color:#aaa}
+:root:not(.g13-dark) .g13tr-adv .g13tr-seg button{color:#555}
+:root:not(.g13-dark) .g13tr-adv .g13tr-seg button:hover{color:#000}
+:root:not(.g13-dark) .g13tr-adv .g13tr-seg button.on{background:#35d0ff;color:#0b2a33}
 `;
 
 function injectCss() {

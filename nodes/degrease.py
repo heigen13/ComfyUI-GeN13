@@ -21,14 +21,15 @@ Degrease
   decontour : 減立體。壓平中低頻的明暗起伏(過重的立體感)。底層用保邊的 guided filter 取得,
               輪廓不會像高斯模糊那樣發光起霧;最細一層紋理(約 1 px)原樣保留;只改明度不改色彩;
               只作用在皮膚區域(背景、頭髮、衣服不動)。
-  cool_fair : 冷白皮(2026-10-23 重寫)。先量整批(影片整段)皮膚的平均 Lab,算出平均要乘多少(a*、b*)、
-              加多少(L*)才到冷白皮目標(亮 70、紅 9、黃 7,偏粉),再把同一組比例與位移套到每個皮膚像素:
-              平均落在目標、兩頰與陰影的相對起伏保留,不會整張臉變成同一個顏色。
-              比例最多 1、位移最少 0:本來就比目標白、冷的皮膚不動;比例最少 0.5、提亮最多 +14:
-              深膚色、暖皮開到 100 是「冷一點、亮一點、粉一點的同一個人」,不是硬拉成白皮。
-              影片整段只算一組數值,不閃爍。提亮整片等量(L* 88 以上漸減),明暗與毛孔紋理保留。
-              皮膚以 Lab 膚色帶(含暖皮色相 54–70°)× 周圍密度判定;牆、燈罩、床單(彩度低)、木櫃(暗)、
-              木地板與金屬燈座(色相 70° 以上)不作用。唇(色相偏洋紅「且」彩度高)不作用。0 為關閉(預設)。
+  cool_fair : 冷白皮(2026-11-03 重寫,對照美圖秀秀美白實測)。先量整批(影片整段)皮膚的平均 Lab,
+              算出要提亮多少(L*)、紅與黃各收到幾成(a*、b*)才到冷白皮目標(亮 68、紅 9、黃 8.5,黃收得比紅多 = 偏粉),
+              同一組數值套到每個皮膚像素,兩頰與陰影的相對起伏保留,整段影片不閃爍。
+              提亮曲線 L* 20–40 升到全量、82 起收、97 歸零:臉與亮的胸口同量提亮(美圖實測都 +11),只有近白才收;
+              亮皮膚(L* 55–80 漸入)額外多收彩度 FAIR_HI_DESAT:美圖的胸口比臉收得多,身體才白得跟臉一樣。
+              皮膚判定以「區域密度」為主:先找膚色核心,周圍膚色夠密的整塊都算皮膚,區內的汗水高光與陰影
+              (彩度低、但 L* 30 以上)也一起處理,不再一塊白一塊黃;臉旁的深色頭髮不算;邊緣羽化 1.2%。
+              皮膚周圍跟著提亮 FAIR_BG_LIFT(0.8 倍,往外 10% 短邊漸弱到 0):脖子、髮際不留交界,遠處背景與頭髮不動。
+              唇(色相偏洋紅「且」彩度高)不作用。0 為關閉(預設)。
 
 五官保護:smooth、deblemish、decontour 都避開「小而暗、但不是暗點」的特徵(眼睛、睫毛、眉毛、鼻孔、髮絲)
   及其周圍一圈。偵測用形態學黑帽(閉運算減原圖),先把暗點補平再偵測,所以痣不會被當成五官保護起來。
@@ -75,17 +76,24 @@ RED_RADIUS = 2.0           # 紅點的最大半徑(短邊 %):比暗點大,近景
 RED_LO, RED_HI = 1.0, 4.0              # 比周圍紅出的 a* 量:不到 LO 不算紅點(一般血色起伏),超過 HI 完全抹除
 RED_FEAT_LO, RED_FEAT_HI = 0.16, 0.30  # 紅點用的五官門檻:比周圍暗這麼多才算五官(痘痘只略暗,眼、眉、鼻孔遠超過)
 
-FAIR_TARGET_L = 70.0       # 冷白皮目標:皮膚平均 L*(實測亞洲白皮臉 62–66、暖皮手部陰影 52)
-FAIR_TARGET_A = 9.0        # 冷白皮目標:皮膚平均 a*(紅)(實測 14–20)
-FAIR_TARGET_B = 7.0        # 冷白皮目標:皮膚平均 b*(黃)(實測 15–22);黃收得比紅多 = 偏粉的冷白
-FAIR_MIN_SCALE = 0.5       # a*、b* 比例的下限:彩度最多收一半,深膚色、暖皮不會被收成灰
-FAIR_MAX_LIFT = 14.0       # L* 提亮上限(整片等量,L* 88 以上漸減到 0 避免高光爆掉)
-FAIR_SKIN_HUE = (20.0, 28.0, 64.0, 72.0)   # Lab 膚色帶:色相 20–28 起、64–72 止(實測臉 36–45°、腰與大腿內側 52–69°、
-                                           # 木地板 70°、金屬燈座 83°)
-FAIR_SKIN_CHROMA = (8.0, 12.0, 32.0, 40.0)  # 彩度 8–12 起、32–40 止(牆、燈罩、床單、窗簾 < 10;唇 30–42 另由唇色判定排除)
-FAIR_SKIN_L = (35.0, 45.0, 85.0, 93.0)      # 明度 35–45 起、85–93 止(木櫃 L 10–30)
-FAIR_DENSITY = 3.0         # 周圍密度的尺度(短邊 %):膚色像素在周圍占 REGION_LO–HI 才算皮膚,零星同色的木紋、布料不算
-FAIR_FEATHER = 0.5         # 皮膚遮罩邊緣的羽化(短邊 %),避免遮罩邊界出現一塊白一塊黃
+FAIR_TARGET_L = 68.0       # 冷白皮目標:皮膚平均 L*(實測美圖美白後臉 60、胸 81,原片 49、69,整片約 +11)
+FAIR_TARGET_A = 9.0        # 冷白皮目標:皮膚平均 a*(紅)(實測 10–20)
+FAIR_TARGET_B = 8.5        # 冷白皮目標:皮膚平均 b*(黃)(實測 15–22);黃收得比紅多 = 偏粉的冷白
+FAIR_MIN_SCALE_A = 0.7     # a* 比例下限:血色最多收三成,不會變灰
+FAIR_MIN_SCALE_B = 0.4     # b* 比例下限:黃最多收六成,深膚色、暖皮開到 100 也到得了粉白
+FAIR_MAX_LIFT = 12.0       # L* 中間調提亮上限
+FAIR_LIFT_CURVE = (20.0, 40.0, 82.0, 97.0)   # 提亮曲線:L* 20–40 升到全量、82–97 降回 0(美圖實測臉 +11、亮的胸口 +12,只有近白才收)
+FAIR_HI_DESAT = 0.4        # 亮皮膚(L* 55–80 漸入)額外收彩度的比例:美圖實測胸口彩度收到 0.4 倍、臉 0.7 倍,亮處收得多
+FAIR_BG_LIFT = 0.8         # 皮膚周圍跟著提亮的比例(0 = 只動皮膚),往外依 FAIR_HALO 漸弱到 0
+FAIR_HALO = 10.0           # 周圍提亮的擴散距離(短邊 %):脖子、髮際、衣領邊不留交界,遠處背景與頭髮不動
+FAIR_SKIN_HUE = (20.0, 28.0, 64.0, 72.0)   # Lab 膚色核心:色相 20–28 起、64–72 止(實測臉 36–45°、腰與大腿內側 52–69°、
+                                           # 棕髮 57–68°、木地板 70°、金屬燈座 83°)
+FAIR_SKIN_CHROMA = (8.0, 12.0, 32.0, 40.0)  # 彩度 8–12 起、32–40 止(牆、燈罩、床單 < 10、棕髮 2–12;汗水高光靠區域密度補回)
+FAIR_SKIN_L = (35.0, 45.0, 85.0, 93.0)      # 明度 35–45 起、85–93 止(木櫃 L 10–30、棕髮 10–43)
+FAIR_IN_REGION_L = (30.0, 45.0)             # 皮膚區內非核心像素要亮過這段才算(汗水高光會過,臉旁的頭髮不會)
+FAIR_DENSITY = 4.0         # 周圍密度的尺度(短邊 %):膚色核心在周圍占 REGION_LO–HI 才算皮膚區,零星同色的木紋、布料不算
+FAIR_IN_REGION = 0.6       # 皮膚區內、本身不是膚色的像素(汗水、高光、陰影)的權重;膚色核心為 1
+FAIR_FEATHER = 1.2         # 皮膚遮罩邊緣的羽化(短邊 %),避免遮罩邊界出現一塊白一塊黃
 FAIR_LIP_HUE = (14.0, 24.0)           # 唇色判定(一):Lab 色相低於上限開始算、低於下限完全算(實測唇 16–22°、皮膚 24–54°)
 FAIR_LIP_CHROMA = (26.0, 36.0)        # 唇色判定(二):彩度高於下限開始算、高於上限完全算(實測唇 30–42、皮膚 11–24);
                                       # 兩個條件相乘,只有「偏洋紅且高彩度」才是唇;臉上低彩度的紅斑不算,會一起收
@@ -321,20 +329,26 @@ def _from_lab(L, a, b):
     return torch.where(lin <= 0.0031308, lin * 12.92, 1.055 * lin.clamp(min=1e-8) ** (1.0 / 2.4) - 0.055)
 
 
+def _fair_lift_curve(L):
+    """提亮曲線 0..1:FAIR_LIFT_CURVE 前兩值升到 1、後兩值降回 0(暗部與近白少動)。"""
+    l0, l1, l2, l3 = FAIR_LIFT_CURVE
+    return _smoothstep(L, l0, l1) * (1.0 - _smoothstep(L, l2, l3))
+
+
 def _fair_weight(x, r_density, r_feather):
     """冷白皮作用權重 0..1 與 Lab。x: [B,H,W,3] 0..1 -> (k [B,H,W], L, a, b)
-    Lab 膚色帶 × 周圍密度,羽化後扣掉唇。"""
+    Lab 膚色核心 → 周圍密度取整塊皮膚區 → 區內非膚色像素給 FAIR_IN_REGION → 羽化 → 扣掉唇。"""
     L, a, b = _to_lab(x)
     hue = torch.rad2deg(torch.atan2(b, a))
     chroma = torch.hypot(a, b)
     h0, h1, h2, h3 = FAIR_SKIN_HUE
     c0, c1, c2, c3 = FAIR_SKIN_CHROMA
     l0, l1, l2, l3 = FAIR_SKIN_L
-    w = (_smoothstep(hue, h0, h1) * (1.0 - _smoothstep(hue, h2, h3)) *
-         _smoothstep(chroma, c0, c1) * (1.0 - _smoothstep(chroma, c2, c3)) *
-         _smoothstep(L, l0, l1) * (1.0 - _smoothstep(L, l2, l3)))
-    w = w.unsqueeze(1)
-    w = w * _smoothstep(_box(w, r_density), REGION_LO, REGION_HI)
+    core = (_smoothstep(hue, h0, h1) * (1.0 - _smoothstep(hue, h2, h3)) *
+            _smoothstep(chroma, c0, c1) * (1.0 - _smoothstep(chroma, c2, c3)) *
+            _smoothstep(L, l0, l1) * (1.0 - _smoothstep(L, l2, l3))).unsqueeze(1)
+    region = _smoothstep(_box(core, r_density), REGION_LO, REGION_HI)
+    w = region * (FAIR_IN_REGION * _smoothstep(L, *FAIR_IN_REGION_L).unsqueeze(1) * (1.0 - core) + core)
     w = _box(_box(w, r_feather), r_feather).squeeze(1)      # 兩次方框 ≈ 三角羽化
     lip = (1.0 - _smoothstep(hue, *FAIR_LIP_HUE)) * _smoothstep(chroma, *FAIR_LIP_CHROMA)
     return w * (1.0 - lip), L, a, b
@@ -347,25 +361,29 @@ def _fair_stats(x, r_density, r_feather):
 
 
 def _fair_params(stats, amount):
-    """stats: _fair_stats 的累加;amount 0..1 -> (a* 比例, b* 比例, L* 位移)。皮膚太少時不作用。"""
+    """stats: _fair_stats 的累加;amount 0..1 -> (a* 比例, b* 比例, L* 中間調提亮)。皮膚太少時不作用。"""
     wsum = float(stats[0])
     if wsum < 1.0:
         return 1.0, 1.0, 0.0
     mL, ma, mb = (float(v) / wsum for v in stats[1:])
-    def scale(mean, target):
-        full = min(1.0, max(FAIR_MIN_SCALE, target / mean)) if mean > 1e-3 else 1.0
+    def scale(mean, target, lo):
+        full = min(1.0, max(lo, target / mean)) if mean > 1e-3 else 1.0
         return 1.0 - amount * (1.0 - full)
     lift = amount * min(FAIR_MAX_LIFT, max(0.0, FAIR_TARGET_L - mL))
-    return scale(ma, FAIR_TARGET_A), scale(mb, FAIR_TARGET_B), lift
+    return scale(ma, FAIR_TARGET_A, FAIR_MIN_SCALE_A), scale(mb, FAIR_TARGET_B, FAIR_MIN_SCALE_B), lift
 
 
-def _cool_fair(x, params, r_density, r_feather):
-    """x: [B,H,W,3] 0..1;params: _fair_params 的結果。同一組比例與位移套到每個皮膚像素,相對起伏保留。"""
+def _cool_fair(x, params, amount, r_density, r_feather, r_halo):
+    """x: [B,H,W,3] 0..1;params: _fair_params 的結果;amount 0..1。比例套皮膚像素(亮處多收);提亮依曲線,皮膚全量、背景 FAIR_BG_LIFT。"""
     sa, sb, lift = params
     k, L, a, b = _fair_weight(x, r_density, r_feather)
-    a2 = a * (1.0 + (sa - 1.0) * k)
-    b2 = b * (1.0 + (sb - 1.0) * k)
-    L2 = L + k * lift * (1.0 - _smoothstep(L, 88.0, 100.0))
+    need = min(1.0, lift / max(amount, 1e-6) / 6.0)                      # 本來就白(不用提亮)的皮膚不多收,免得變灰
+    hi = 1.0 - FAIR_HI_DESAT * amount * need * _smoothstep(L, 55.0, 80.0)   # 亮皮膚再多收彩度(美圖:胸口比臉收得多)
+    a2 = a * (1.0 + (sa * hi - 1.0) * k)
+    b2 = b * (1.0 + (sb * hi - 1.0) * k)
+    halo = _box(_box(k.unsqueeze(1), r_halo), r_halo).squeeze(1).clamp(0.0, 1.0) * 2.0   # 皮膚往外擴散的光暈
+    kl = k + (1.0 - k) * FAIR_BG_LIFT * halo.clamp(max=1.0)
+    L2 = L + kl * lift * _fair_lift_curve(L)
     return _from_lab(L2, a2, b2)
 
 
@@ -387,7 +405,7 @@ def degrease(images, smooth=30.0, deblemish=80.0, deshine=15.0, even_tone=10.0, 
     r_grow_spot = radius_px(h, w, FEAT_GROW_SPOT)
     r_spot = radius_px(h, w, BLEMISH_RADIUS)
     r_red = radius_px(h, w, RED_RADIUS)
-    r_fair, r_feather = radius_px(h, w, FAIR_DENSITY), radius_px(h, w, FAIR_FEATHER)
+    r_fair, r_feather, r_halo = radius_px(h, w, FAIR_DENSITY), radius_px(h, w, FAIR_FEATHER), radius_px(h, w, FAIR_HALO)
     chunk = max(1, min(CHUNK_MAX, CHUNK_PIXELS // max(1, h * w)))
     pbar = comfy_utils.ProgressBar(n) if comfy_utils else None
 
@@ -411,7 +429,7 @@ def degrease(images, smooth=30.0, deblemish=80.0, deshine=15.0, even_tone=10.0, 
         if even_tone > 0:
             x = _even_tone(x, even_tone / 100.0)
         if fair is not None:
-            x = _cool_fair(x.clamp(0.0, 1.0), fair, r_fair, r_feather)
+            x = _cool_fair(x.clamp(0.0, 1.0), fair, cool_fair / 100.0, r_fair, r_feather, r_halo)
         out[s:s + chunk] = x.clamp(0.0, 1.0).cpu()
         if pbar:
             pbar.update(x.shape[0])

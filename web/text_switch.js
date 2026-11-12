@@ -8,8 +8,8 @@
 //       title  : free text, kept in node.properties.g13 (saved with the workflow, not in the API prompt)
 //       linked : shown at the right end when the box is fed by a link
 //   - a 6px spacer row above count keeps the slot block (chain / select_num) off the widgets
-//   - pick row under select (head only): [prev] #07 title [next], same look as the Remote Text Switch
-//     row. prev / next jump between boxes with text or a link (empty boxes skipped, wrapping) and pick
+//   - pick row under select (every node of a chain shows the chain's pick): [prev] #07 title [next],
+//     same look as the Remote Text Switch row. prev / next jump between boxes with text or a link (empty boxes skipped, wrapping) and pick
 //     the box like a #NN click (a Remote feeding select_num gets the number). Untitled boxes show the
 //     start of their text, dimmed. Locked while select_num comes from a value only known at run time.
 //     Front end only (serialize: false): saved workflows and widget values are not touched.
@@ -53,8 +53,8 @@
 //     do this because titles and box texts are not plain widget values.
 //   - globalThis.G13TextSwitch: isHead / describe / stepBox / refresh, used by Text Switch Remote.
 //   - chain: nodes linked chain(out) -> chain(in) form one switch. The head (no chain input) owns
-//     select and lists every visible box of the whole chain; a chained node shows the head's pick in
-//     its own select, dimmed. Box numbers run on from the previous node's last visible box (head
+//     select and lists every visible box of the whole chain; a chained node shows the same pick in its
+//     own select and pick row, and changing either one there sets the head (same list, same locks). Box numbers run on from the previous node's last visible box (head
 //     count 5 -> next node starts at #06), any number of nodes; the backend accepts any "#N", so the
 //     dropdown is filled here, not from the node def. When a count changes (or a node joins / leaves
 //     the chain) the head keeps the same BOX selected (node + local index), so the number shown may
@@ -65,7 +65,7 @@
 //     prompt): OFF = select stays; NEXT = after each queued run the head steps to the next box that
 //     has text or a link (empty boxes skipped, wraps to the first). The run that was sent is always
 //     the box marked before it stepped. Follows Comfy.WidgetControlMode (after / before) like the
-//     core control_after_generate. Chained nodes show the head's setting, dimmed.
+//     core control_after_generate. Chained nodes show the same setting and can change it (stored on the head).
 
 import { app } from "../../scripts/app.js";
 import { isOff, isLight, onModeChange, inLink, inLinked, outLinks, outLinked, forwardWheel, addCanvasWidget } from "./g13_mode.js";
@@ -122,31 +122,31 @@ const CSS = `
 .g13sw-pk .g13sw-pt.g13sw-ptdim{color:#777}
 .g13sw-pk.g13sw-pklock button{opacity:.45;pointer-events:none}
 /* light theme (Comfy.ColorPalette light): the dark look above stays as is */
-:root:not(.dark-theme) .g13sw-pk{background:#d4d4d4;border-color:#bdbdbd}
-:root:not(.dark-theme) .g13sw-pk button{color:#555}
-:root:not(.dark-theme) .g13sw-pk button:hover{color:#000;background:#c8c8c8}
-:root:not(.dark-theme) .g13sw-pk button:active{background:#bdbdbd}
-:root:not(.dark-theme) .g13sw-pk .g13sw-pv{border-right-color:#bdbdbd}
-:root:not(.dark-theme) .g13sw-pk .g13sw-nx{border-left-color:#bdbdbd}
-:root:not(.dark-theme) .g13sw-pk.g13sw-pkoff .g13sw-pn{background:#bbb;color:#555}
-:root:not(.dark-theme) .g13sw-pk .g13sw-pt{color:#222}
-:root:not(.dark-theme) .g13sw-pk .g13sw-pt.g13sw-ptdim{color:#777}
-:root:not(.dark-theme) .g13sw-h{background:#d4d4d4;border-color:#bdbdbd;color:#222}
-:root:not(.dark-theme) .g13sw-h button{border-right-color:#bdbdbd;color:#555}
-:root:not(.dark-theme) .g13sw-h svg path{stroke:#555}
-:root:not(.dark-theme) .g13sw-h .g13sw-no:hover{color:#000}
-:root:not(.dark-theme) .g13sw-h.g13sw-sel .g13sw-no{background:#35d0ff;color:#0b2a33}
-:root:not(.dark-theme) .g13sw-h.g13sw-off .g13sw-no{color:#aaa}
-:root:not(.dark-theme) .g13sw-h input{color:#222}
-:root:not(.dark-theme) .g13sw-h input::placeholder{color:#888}
-:root:not(.dark-theme) .g13sw-h .g13sw-lk{color:#666;border-left-color:#bdbdbd}
-:root:not(.dark-theme) .g13sw-bar button{background:#d4d4d4;border-color:#bdbdbd;color:#444}
-:root:not(.dark-theme) .g13sw-bar button:hover{color:#000;border-color:#888}
-:root:not(.dark-theme) .g13sw-adv{background:#d4d4d4;border-color:#bdbdbd;color:#555}
-:root:not(.dark-theme) .g13sw-adv .g13sw-seg{border-color:#aaa}
-:root:not(.dark-theme) .g13sw-adv .g13sw-seg button{color:#555}
-:root:not(.dark-theme) .g13sw-adv .g13sw-seg button:hover{color:#000}
-:root:not(.dark-theme) .g13sw-adv .g13sw-seg button.on{background:#35d0ff;color:#0b2a33}
+:root:not(.g13-dark) .g13sw-pk{background:#d4d4d4;border-color:#bdbdbd}
+:root:not(.g13-dark) .g13sw-pk button{color:#555}
+:root:not(.g13-dark) .g13sw-pk button:hover{color:#000;background:#c8c8c8}
+:root:not(.g13-dark) .g13sw-pk button:active{background:#bdbdbd}
+:root:not(.g13-dark) .g13sw-pk .g13sw-pv{border-right-color:#bdbdbd}
+:root:not(.g13-dark) .g13sw-pk .g13sw-nx{border-left-color:#bdbdbd}
+:root:not(.g13-dark) .g13sw-pk.g13sw-pkoff .g13sw-pn{background:#bbb;color:#555}
+:root:not(.g13-dark) .g13sw-pk .g13sw-pt{color:#222}
+:root:not(.g13-dark) .g13sw-pk .g13sw-pt.g13sw-ptdim{color:#777}
+:root:not(.g13-dark) .g13sw-h{background:#d4d4d4;border-color:#bdbdbd;color:#222}
+:root:not(.g13-dark) .g13sw-h button{border-right-color:#bdbdbd;color:#555}
+:root:not(.g13-dark) .g13sw-h svg path{stroke:#555}
+:root:not(.g13-dark) .g13sw-h .g13sw-no:hover{color:#000}
+:root:not(.g13-dark) .g13sw-h.g13sw-sel .g13sw-no{background:#35d0ff;color:#0b2a33}
+:root:not(.g13-dark) .g13sw-h.g13sw-off .g13sw-no{color:#aaa}
+:root:not(.g13-dark) .g13sw-h input{color:#222}
+:root:not(.g13-dark) .g13sw-h input::placeholder{color:#888}
+:root:not(.g13-dark) .g13sw-h .g13sw-lk{color:#666;border-left-color:#bdbdbd}
+:root:not(.g13-dark) .g13sw-bar button{background:#d4d4d4;border-color:#bdbdbd;color:#444}
+:root:not(.g13-dark) .g13sw-bar button:hover{color:#000;border-color:#888}
+:root:not(.g13-dark) .g13sw-adv{background:#d4d4d4;border-color:#bdbdbd;color:#555}
+:root:not(.g13-dark) .g13sw-adv .g13sw-seg{border-color:#aaa}
+:root:not(.g13-dark) .g13sw-adv .g13sw-seg button{color:#555}
+:root:not(.g13-dark) .g13sw-adv .g13sw-seg button:hover{color:#000}
+:root:not(.g13-dark) .g13sw-adv .g13sw-seg button.on{background:#35d0ff;color:#0b2a33}
 `;
 
 function injectCss() {
@@ -550,8 +550,8 @@ function clearAll(node) {
 }
 
 // the head's pick row: #NN + title (or the start of the text, dimmed) of the box picked now
-function renderPick(head) {
-  const pr = head?._g13pkEls;
+function renderPick(head, target = head) {
+  const pr = target?._g13pkEls;
   if (!pr) return;
   const ext = extLinked(head);
   const known = ext ? staticNum(head) : null;
@@ -644,13 +644,12 @@ function update(node, allowShrink, inChain) {
   const gsel = known ?? numOf(hw0?.value);
   const sw = w(node, "select");
   if (sw && !isHead) {
+    // chained: same list and same pick as the head; a change here is passed to the head (select callback)
     sw.options = sw.options || {};
-    sw.options.values = [lbl(gsel)];
+    sw.options.values = hw0?.options?.values ?? [lbl(gsel)];
     sw.value = lbl(gsel);
-    sw.disabled = true;
-  } else if (sw) {
-    sw.disabled = ext && !remoteSource(head);
   }
+  if (sw) sw.disabled = ext && !remoteSource(head);
   // bypassed or muted: its boxes are out of the numbering (a muted node is not even in its own
   // chain list, the chain is cut at it)
   const off = node.mode === 2 || node.mode === 4 || skipped(chain, pos);
@@ -660,7 +659,7 @@ function update(node, allowShrink, inChain) {
     // fed by a Text Switch Remote: its auto_next is the one that acts, so show that (dimmed)
     const rs = ext ? remoteSource(head) : null;
     const on = rs ? w(rs, "auto_next")?.value === "NEXT" : !!props(head).adv;
-    ah.classList.toggle("g13sw-dim", !isHead || (ext && !rs));
+    ah.classList.toggle("g13sw-dim", ext && !rs);
     const [bOff, bNext] = ah.querySelectorAll(".g13sw-seg button");
     bOff?.classList.toggle("on", !on);
     bNext?.classList.toggle("on", on);
@@ -677,11 +676,11 @@ function update(node, allowShrink, inChain) {
 
   let hid = !!allowShrink;
   const pw = node._g13pk;
-  if (pw && !!pw.hidden !== !isHead) {
-    pw.hidden = !isHead; // only the head picks
+  if (pw && pw.hidden) {
+    pw.hidden = false; // every node of the chain shows (and can change) the chain's pick
     hid = true;
   }
-  renderPick(head); // always the head's row: a box edited on a chained node shows there too
+  renderPick(head, node); // the head's pick, on this node's row
   for (let i = 1; i <= MAX; i++) {
     const tx = w(node, `text_${nn(i)}`);
     const hw = node._g13head?.[i - 1];
@@ -825,8 +824,7 @@ function svgChevron(dir) {
 // prev / next on the pick row: the next box with content, picked as if its #NN was clicked
 function stepPick(node, dir) {
   const chain = chainNodes(node);
-  const head = chain[0];
-  if (head !== node) return;
+  const head = chain[0]; // any node of the chain steps the head's pick
   if (extLinked(head) && staticNum(head) == null) return; // run-time value owns the pick
   const g = staticNum(head) ?? numOf(w(head, "select")?.value);
   const t = globalThis.G13TextSwitch.stepBox(head, g, dir);
@@ -921,6 +919,25 @@ function makeBar(node) {
   return bar;
 }
 
+// While a link is dragged onto the node (Nodes 1.0): the text_NN input of the box row under the
+// mouse, as findInputByType returns it ({ index, slot }), or null to keep the stock choice.
+// rowsOf(node) lists the visible boxes: { name, top, end } in node coordinates
+function boxUnderLink(node, type, rowsOf) {
+  const lc = app.canvas?.linkConnector;
+  if (vueMode() || !lc?.isConnecting || lc.state?.connectingTo !== "input") return null;
+  if (!globalThis.LiteGraph?.isValidConnection?.(type, "STRING")) return null;
+  const y = (app.canvas.graph_mouse?.[1] ?? NaN) - node.pos[1];
+  const rows = rowsOf(node);
+  for (let k = 0; k < rows.length; k++) {
+    const next = rows[k + 1]?.top ?? rows[k].end;
+    if (y >= rows[k].top && y < next) {
+      const index = node.inputs?.findIndex((s) => s.name === rows[k].name) ?? -1;
+      if (index >= 0) return { index, slot: node.inputs[index] };
+    }
+  }
+  return null;
+}
+
 function vueMode() {
   return !!globalThis.LiteGraph?.vueNodesMode;
 }
@@ -1005,6 +1022,20 @@ function patchCanvas() {
 app.registerExtension({
   name: "gen13.text_switch",
 
+  // right-click items via the frontend's context menu API (patching getExtraMenuOptions is deprecated)
+  // right-click menu: clear every box of this node (second click in the submenu confirms)
+  getNodeMenuItems(node) {
+    if (node?.comfyClass !== NODE_ID) return [];
+    return [{
+      content: pick("Clear all boxes", "清空所有框", "清空所有框", "全ボックスを消去"),
+      has_submenu: true,
+      submenu: { options: [{
+        content: pick("Confirm: clear all boxes of this node", "確認:清空這顆的所有框", "确认:清空这颗的所有框", "確認:このノードの全ボックスを消去"),
+        callback: () => clearAll(node),
+      }] },
+    }];
+  },
+
   beforeRegisterNodeDef(nodeType, nodeData) {
     if (nodeData.name !== NODE_ID) return;
 
@@ -1021,6 +1052,13 @@ app.registerExtension({
           const out = cb?.apply(this, arguments);
           if (x.name === "select") {
             const chain = chainNodes(node);
+            const hs = chain[0] !== node ? w(chain[0], "select") : null;
+            if (hs) {
+              // picked on a chained node: the head owns the pick
+              hs.value = x.value;
+              hs.callback?.(hs.value);
+              return out;
+            }
             const rsrc = chain[0] === node ? remoteSource(node) : null;
             if (rsrc) writeRemote(rsrc, "value", numOf(x.value)); // picked here: the remote follows
             const o = ownerOf(chain, numOf(x.value));
@@ -1106,22 +1144,6 @@ app.registerExtension({
       return r;
     };
 
-    // right-click menu: clear every box of this node (second click in the submenu confirms)
-    const getMenu = nodeType.prototype.getExtraMenuOptions;
-    nodeType.prototype.getExtraMenuOptions = function (canvas, options) {
-      const r = getMenu?.apply(this, arguments);
-      const node = this;
-      options.push({
-        content: pick("Clear all boxes", "清空所有框", "清空所有框", "全ボックスを消去"),
-        has_submenu: true,
-        submenu: { options: [{
-          content: pick("Confirm: clear all boxes of this node", "確認:清空這顆的所有框", "确认:清空这颗的所有框", "確認:このノードの全ボックスを消去"),
-          callback: () => clearAll(node),
-        }] },
-      });
-      return r;
-    };
-
     // bypassing / muting the node feeding select_num raises no event here: notice it on redraw
     const onDrawFg = nodeType.prototype.onDrawForeground;
     nodeType.prototype.onDrawForeground = function () {
@@ -1191,6 +1213,24 @@ app.registerExtension({
         }
       }
       return r;
+    };
+
+    // Nodes 1.0: a link dropped on a box's rows (its #NN header, or the text area) goes to that
+    // box's text_NN. Over the header there is no slot, so the frontend asks findInputByType, which gave
+    // the first empty box, and a linked box further down could not be replaced
+    // (asked first by the findInputByType wrapper in g13_convert.js, before its first-empty-box rule)
+    nodeType.prototype.g13BoxUnderLink = function (type) {
+      return boxUnderLink(this, type, (node) => {
+        const rows = [];
+        for (let i = 1; i <= MAX; i++) {
+          const hw = node._g13head?.[i - 1];
+          if (!hw || hw.hidden || typeof hw.y !== "number") continue;
+          const tx = node.widgets?.find((x) => x.name === `text_${nn(i)}`);
+          const end = tx && !tx.hidden && typeof tx.y === "number" ? tx.y + (tx.computedHeight ?? 0) : hw.y + (hw.computedHeight ?? HEAD_H);
+          rows.push({ name: `text_${nn(i)}`, top: hw.y, end });
+        }
+        return rows;
+      });
     };
 
     // the stock computeSize counts every output as a top row; box outputs are not rows

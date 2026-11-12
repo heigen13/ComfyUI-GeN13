@@ -143,25 +143,10 @@ except Exception:
 # so it loads only where its files are present and is skipped silently elsewhere
 if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "nodes", "wildcard_engine.py")):
     try:
-        from .nodes import wildcard_character
-        _add(wildcard_character)
+        from .nodes import wildcard_simple
+        _add(wildcard_simple)
     except Exception:
-        _failed("wildcard_character")
-    try:
-        from .nodes import wildcard_action
-        _add(wildcard_action)
-    except Exception:
-        _failed("wildcard_action")
-    try:
-        from .nodes import wildcard_scene
-        _add(wildcard_scene)
-    except Exception:
-        _failed("wildcard_scene")
-    try:
-        from .nodes import wildcard_prompt
-        _add(wildcard_prompt)
-    except Exception:
-        _failed("wildcard_prompt")
+        _failed("wildcard_simple")
 
 print("[ComfyUI-GeN13] %d nodes: %s" % (len(NODE_CLASS_MAPPINGS),
       ", ".join(NODE_DISPLAY_NAME_MAPPINGS.get(k, k) for k in NODE_CLASS_MAPPINGS)))

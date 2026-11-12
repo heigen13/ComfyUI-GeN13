@@ -202,6 +202,20 @@ function slotAt(node, pos) {
 app.registerExtension({
   name: "gen13.switch_any",
 
+  // right-click items via the frontend's context menu API (patching getExtraMenuOptions is deprecated)
+  getNodeMenuItems(node) {
+    if (node?.comfyClass !== NODE_ID) return [];
+    const items = slotsOf(node).map((x) => {
+      const nm = nameOf(node, x.n);
+      return { content: `#${x.n}${nm ? " " + nm : ""}`, callback: (v, o, ev) => rename(node, x.n, ev) };
+    });
+    return [{
+      content: pick("Name input", "命名輸入", "命名输入", "入力に名前を付ける"),
+      has_submenu: true,
+      submenu: { options: items },
+    }];
+  },
+
   beforeRegisterNodeDef(nodeType, nodeData) {
     if (nodeData.name !== NODE_ID) return;
     const proto = nodeType.prototype;
@@ -245,21 +259,6 @@ app.registerExtension({
         return true;
       }
       return onDbl?.apply(this, arguments);
-    };
-
-    const getMenu = proto.getExtraMenuOptions;
-    proto.getExtraMenuOptions = function (canvas, options) {
-      const r = getMenu?.apply(this, arguments);
-      const items = slotsOf(this).map((x) => {
-        const nm = nameOf(this, x.n);
-        return { content: `#${x.n}${nm ? " " + nm : ""}`, callback: (v, o, ev) => rename(this, x.n, ev) };
-      });
-      options.unshift({
-        content: pick("Name input", "命名輸入", "命名输入", "入力に名前を付ける"),
-        has_submenu: true,
-        submenu: { options: items },
-      });
-      return r;
     };
 
     const onDraw = proto.onDrawForeground;

@@ -232,6 +232,20 @@ function layoutWheels(node) {
 app.registerExtension({
   name: "GeN13.ColorGrade",
 
+  // right-click items via the frontend's context menu API (patching getExtraMenuOptions is deprecated)
+  getNodeMenuItems(node) {
+    if (!KINDS.has(node?.comfyClass)) return [];
+    return [{
+      content: pick("Reset all", "全部重設", "全部重置", "すべてリセット"),
+      has_submenu: true,
+      submenu: { options: [{
+        content: pick("Confirm: reset every control of this node", "確認:這顆的所有欄位回到預設值",
+          "确认:这颗的所有栏位回到默认值", "確認:このノードの全項目を既定値に戻す"),
+        callback: () => resetAll(node),
+      }] },
+    }];
+  },
+
   setup() {
     document.addEventListener("pointerdown", onPointerDown, true);
   },
@@ -252,22 +266,6 @@ app.registerExtension({
       if (nodeData.name === NODE_ID) layoutGrade(this); else layoutWheels(this);
       const sz = this.computeSize?.();
       if (sz) this.setSize?.([Math.max(this.size[0], sz[0]), sz[1]]);
-      return r;
-    };
-
-    const getMenu = nodeType.prototype.getExtraMenuOptions;
-    nodeType.prototype.getExtraMenuOptions = function (canvas, options) {
-      const r = getMenu?.apply(this, arguments);
-      const node = this;
-      options.push({
-        content: pick("Reset all", "全部重設", "全部重置", "すべてリセット"),
-        has_submenu: true,
-        submenu: { options: [{
-          content: pick("Confirm: reset every control of this node", "確認:這顆的所有欄位回到預設值",
-            "确认:这颗的所有栏位回到默认值", "確認:このノードの全項目を既定値に戻す"),
-          callback: () => resetAll(node),
-        }] },
-      });
       return r;
     };
 

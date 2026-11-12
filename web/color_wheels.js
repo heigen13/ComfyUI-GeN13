@@ -10,7 +10,7 @@
 //   - The read-out line shows H / S / L of the wheel under the pointer (or the one last touched).
 //   - The 16 number widgets (hue / sat / lum / on of each zone) are hidden but still saved, sent and
 //     linkable; a zone fed by a link shows the upstream value and does not drag.
-//   Dark look first; the light theme only overrides colors (:root:not(.dark-theme)).
+//   Dark look first; the light theme only overrides colors (:root:not(.g13-dark)).
 
 import { app } from "../../scripts/app.js";
 import { forwardWheel, isOff, inLinked, liveValue, addCanvasWidget } from "./g13_mode.js";
@@ -51,7 +51,7 @@ const CSS = `
 .g13cw-eye{width:18px;height:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;color:var(--ink2)}
 .g13cw-eye.off{color:var(--tr)}
 .g13cw-eye svg{display:block}
-:root:not(.dark-theme) .g13cw{--ink:#222;--ink2:#444;--ink3:#666;--ln:#a8a8a8;--tr:#c4c4c4;--tk:#909090;--fl:#707070;--th:#404040;--onbg:#d6d6d6;--onln:#444}
+:root:not(.g13-dark) .g13cw{--ink:#222;--ink2:#444;--ink3:#666;--ln:#a8a8a8;--tr:#c4c4c4;--tk:#909090;--fl:#707070;--th:#404040;--onbg:#d6d6d6;--onln:#444}
 `;
 
 const ICON = {
