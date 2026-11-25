@@ -9,21 +9,23 @@
 //     skipped, wrapping). No Text Switch found: prev / next step by 1 and the row says so.
 //   - value is kept inside the target chain (1 .. its last box): typing or arrowing past the end
 //     stops at the last box, so the remote and the Text Switch never disagree
-//   - auto_next NEXT: once per queue for the whole group, after the run (or before, following
-//     Comfy.WidgetControlMode), jump to the next box with content. Bypassed / muted: stays.
+//   - auto_next RANDOM / NEXT: once per queue for the whole group, after the run (or before, following
+//     Comfy.WidgetControlMode), jump to a random box with content (never the current one) / the next box
+//     with content. RANDOM needs a Text Switch (no range without one). Bypassed / muted: stays.
 //   - bypassed / muted: the pick row is dimmed and locked (a bypassed remote is not in the prompt,
 //     the Text Switch uses its own select meanwhile); it unlocks when the group is switched back on
 //   - grey line at the bottom: channel · N mirrors · target count
 //   - names on screen follow the Text Switch it drives, the stored names stay the Remote family's:
 //       widget "value"  is shown as "select"      (label only; sync, wire lock and page -> WF all use value)
 //       output          is named "select_num"     (RETURN_NAMES; links go by slot index, nothing else refers to it)
-//       widget "auto_next" is drawn as the OFF | NEXT segment control of Text Switch (widget hidden,
+//       widget "auto_next" is drawn as the OFF | RANDOM | NEXT segment control of Text Switch (widget hidden,
 //       still serialized; the segment writes the widget and goes through its callback -> sync)
 
 import { app } from "../../scripts/app.js";
 import { isOff, onModeChange, outLinks, forwardWheel, addCanvasWidget } from "./g13_mode.js";
 import { T, setTip, pick, cloneText, emptyText } from "./g13_i18n.js";
 import { applyWireLock, wireSuffix, wiredMirrors } from "./remote_link.js";
+import { guardLabel, keepWidth } from "./g13_auto.js";
 
 const NODE_ID = "RemoteTextSwitchGeN13";
 const TS_ID = "TextSwitchGeN13";
@@ -53,9 +55,9 @@ const CSS = `
 .g13tr-ttl.g13tr-dim{color:#777}
 .g13tr-row.g13tr-lock{opacity:.45;pointer-events:none}
 .g13tr-adv{box-sizing:border-box;height:22px;display:flex;align-items:center;background:#222;border:1px solid #1a1a1a;border-radius:11px;padding:0 3px 0 12px;font:12px/1 Inter,Helvetica,Arial,sans-serif;color:#999;user-select:none}
-.g13tr-adv .g13tr-lb{flex:1;display:flex;align-items:center;height:22px}
+.g13tr-adv .g13tr-lb{flex:1;min-width:0;margin-right:8px;overflow:hidden;white-space:nowrap;display:flex;align-items:center;height:22px}
 .g13tr-adv .g13tr-seg{box-sizing:border-box;height:16px;display:flex;border:1px solid #444;border-radius:8px;overflow:hidden}
-.g13tr-adv .g13tr-seg button{all:unset;box-sizing:border-box;width:44px;height:14px;display:flex;align-items:center;justify-content:center;font:11px/1 Inter,Helvetica,Arial,sans-serif;letter-spacing:.5px;color:#888;cursor:pointer}
+.g13tr-adv .g13tr-seg button{all:unset;box-sizing:border-box;width:70px;height:14px;display:flex;align-items:center;justify-content:center;font:11px/1 Inter,Helvetica,Arial,sans-serif;letter-spacing:.5px;color:#888;cursor:pointer}
 .g13tr-adv .g13tr-seg button:hover{color:#ddd}
 .g13tr-adv .g13tr-seg button.on{background:#35d0ff;color:#0b2a33}
 .g13tr-adv.g13tr-dim .g13tr-seg{opacity:.45;pointer-events:none}
@@ -231,6 +233,16 @@ function stepValue(node, dir) {
   setValue(node, head ? TS().stepBox(head, g, dir) : g + dir);
 }
 
+// random box with content of the first target, never the current one; nothing without a target (no range)
+function randomValue(node) {
+  if (isOff(node)) return;
+  if (wiredMirrors(group(node)).length) return; // group driven by a wire: the pick is not ours
+  const head = targets(node)[0];
+  if (!head || !TS()?.randomBox) return;
+  const g = Math.round(Number(w(node, "value")?.value) || 1);
+  setValue(node, TS().randomBox(head, g));
+}
+
 // ---------- display ----------
 
 function svgChevron(dir) {
@@ -277,7 +289,7 @@ function makeRow(node) {
   return row;
 }
 
-// auto next as the OFF | NEXT segment control of Text Switch; writes the hidden auto_next widget
+// auto next as the OFF | RANDOM | NEXT segment control of Text Switch; writes the hidden auto_next widget
 function makeAdvance(node) {
   const row = document.createElement("div");
   row.className = "g13tr-adv";
@@ -289,6 +301,7 @@ function makeAdvance(node) {
   const mk = (label, tip) => {
     const b = document.createElement("button");
     b.textContent = label;
+    b.dataset.mode = label;
     setTip(b, tip);
     b.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -305,10 +318,12 @@ function makeAdvance(node) {
   };
   seg.append(
     mk("OFF", T("Auto next: off; select stays as set.", "自動換框:關閉,select 維持不變。")),
+    mk("RANDOM", T("Auto next: jumps to a random box with content after each queue, never the same box twice in a row.", "自動換框:每次送出後隨機跳到一個有內容的框,不會連續選到同一框。")),
     mk("NEXT", T("Auto next: moves to the next box with content after each queue, skipping empty boxes and wrapping to the first.", "自動換框:每次送出後跳到下一個有內容的框,空白框略過,到底回第一框。"))
   );
   row.addEventListener("pointerdown", (e) => e.stopPropagation());
   row.append(lb, seg);
+  guardLabel(lb);
   node._g13adv = { row, seg };
   return row;
 }
@@ -369,10 +384,8 @@ function render(node) {
   const adv = node._g13adv;
   if (adv) {
     const an = w(node, "auto_next");
-    const on = an?.value === "NEXT";
-    const [bOff, bNext] = adv.seg.querySelectorAll("button");
-    bOff?.classList.toggle("on", !on);
-    bNext?.classList.toggle("on", on);
+    const mode = an?.value ?? "OFF";
+    for (const b of adv.seg.querySelectorAll("button")) b.classList.toggle("on", b.dataset.mode === mode);
     adv.row.classList.toggle("g13tr-dim", isOff(node) || !!an?.disabled);
   }
   const k = grp.length;
@@ -401,8 +414,9 @@ function autoStep(node) {
   if (stepped.has(c)) return;
   if (isOff(node)) return; // a running mirror may still step
   markPass(c);
-  if (w(node, "auto_next")?.value !== "NEXT") return;
-  stepValue(node, 1);
+  const mode = w(node, "auto_next")?.value;
+  if (mode === "NEXT") stepValue(node, 1);
+  else if (mode === "RANDOM") randomValue(node);
 }
 
 app.registerExtension({
@@ -464,6 +478,7 @@ app.registerExtension({
       }
       const row = addDom(node, "g13_pick", makeRow(node), ROW_SLOT);
       const advRow = addDom(node, "g13_adv", makeAdvance(node), ADV_SLOT);
+      keepWidth(node, 310); // the three auto next buttons and their label fit
       const b = node.addWidget("button", "info", null, () => {}, { serialize: false });
       b.serialize = false;
       node._g13info = b;

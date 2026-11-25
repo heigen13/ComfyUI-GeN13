@@ -117,7 +117,7 @@ pip install -r ComfyUI-GeN13/requirements.txt
 | **Load Image Private** | 節點預覽可蓋隱私遮罩的 Load Image，按住預覽圖顯示原圖；輸出寬高，支援拖放與上傳。 |
 | **Save Image Private** | 存成 PNG(8 或 16-bit)、JPG、BMP、PNG + JPG 或 WEBP(無損或有損)，可設檔名前綴、流水號位數與品質，可選擇寫入或移除提示詞與工作流，預覽同樣可蓋遮罩。 |
 | **Preview Image Private** | 預覽圖片（暫存、不存進 output），預覽可蓋遮罩。 |
-| **Load Latest Image Private** | 從資料夾依最新、最舊或檔名取圖，支援檔名篩選、子資料夾與連續多張，寫入中的檔案自動略過。 |
+| **Load Latest Image Private** | 從資料夾依最新、最舊或檔名取圖，支援檔名篩選、子資料夾與連續多張，寫入中的檔案自動略過；`auto next` OFF／RANDOM／NEXT 每次送出自動換圖。 |
 | **Load Image Orient** | 只用 Pillow 解碼的簡易載圖，iOS 截圖不會被轉向。 |
 | **Load Image SD** | 載入圖片並讀出 A1111 / Forge 生成參數（提示詞、負面提示詞、種子、步數、CFG、取樣器、排程器、尺寸、clip skip），在 ComfyUI 重現舊圖。 |
 
@@ -133,6 +133,7 @@ pip install -r ComfyUI-GeN13/requirements.txt
 |---|---|
 | **Text Switch** | 每顆最多 25 個可命名、可收合的提示詞框，串接後數量不限；串接每一顆都有的選號列 ‹ ›、`auto next` 與 `select_num`（INT 輸入）可控制選框。右鍵 → Clear all boxes 清空。 |
 | **Text Concatenate** | 在框內打字並串接，各框可開關、可獨奏，空白框自動略過。 |
+| **Text Replace** | 多條規則同一輪搜尋取代（A↔B 一步對調）：每條可選分大小寫、完整單字或正規表示式，即時預覽，刪詞後自動收掉多餘逗號。輸出 `select`（1 = 沒有取代、2 = 有取代）可接 Switch Any 切換兩路。 |
 | **Prompt Cache** | 把上游文字（如 LLM 寫的腳本）存成檔案，之後不必載入上游模型就能重用；保留一代自動備份與不限數量的收藏。 |
 | **Show Any** / **Show Any Lite** | 任何型別都能接，顯示並直通輸出；有剪下、複製、貼上按鈕，內容隨工作流保存。Show Any 可手動編輯（MANUAL），切到 AUTO 再切回來，上游文字沒變時會找回手打的內容。 |
 
@@ -141,11 +142,11 @@ pip install -r ComfyUI-GeN13/requirements.txt
 | 節點 | 功能 |
 |---|---|
 | **Remote Int / Float / String / Boolean** | `channel` 名稱相同的分身互相同步（數值、步進、bypass），子圖裡也一樣；任一顆接線，就由該上游控制整組。 |
-| **Remote Text Switch** | Text Switch 遙控器，顯示選中框的編號與標題，‹ › 自動略過空白框。輸出 `select_num` 接 Text Switch 的 `select_num`；`auto next` 與 Text Switch 同一種 OFF／NEXT 開關。 |
+| **Remote Text Switch** | Text Switch 遙控器，顯示選中框的編號與標題，‹ › 自動略過空白框。輸出 `select_num` 接 Text Switch 的 `select_num`；`auto next` 與 Text Switch 同一種 OFF／RANDOM／NEXT 開關。 |
 | **Counter** | 每次送出計數，可設範圍、每個數字維持幾次、按鈕歸零、上游歸零，以及每小時或每天自動歸零；bypass 時停住。 |
 | **Trigger** | 按下按鈕或上游改變時輸出新值，接 Counter 的 reset。 |
 | **Number** | 一個數字同時輸出 INT、FLOAT、STRING，可選小數轉整數的方式。 |
-| **Switch Any** | 多路選號開關，任何型別都能接，select 選幾號就輸出第幾路；只有選中的那一路會執行，`index` 輸出可讓兩顆連動，各路可自訂名稱。 |
+| **Switch Any** | 多路選號開關，任何型別都能接，select 選幾號就輸出第幾路；只有選中的那一路會執行，`index` 輸出可讓兩顆連動，各路可自訂名稱；`auto next` OFF／RANDOM／NEXT 每次送出自動換路。 |
 
 ## 備註
 

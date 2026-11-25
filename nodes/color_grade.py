@@ -929,7 +929,7 @@ class ColorGrade:
         }
 
     RETURN_TYPES = ("IMAGE",)
-    RETURN_NAMES = ("images",)
+    RETURN_NAMES = ("IMAGE",)
     FUNCTION = "run"
     CATEGORY = "GeN13/color"
     DESCRIPTION = "Manual color grading calibrated against Lightroom Classic, controls in panel order (Basic, Detail sharpening and noise reduction, Effects vignette and grain). Fixed values are applied to every frame, so video does not flicker. Every Basic control is 0 for unchanged, positive or negative to either side. Drag a slider to adjust, Shift for fine steps, double-click or Alt + click to reset it; right-click > Reset all resets every control. PREVIEW opens a live preview window after the node has run once; nodes wired one after another share one window, a node whose output also feeds something else counts as the end of its chain."

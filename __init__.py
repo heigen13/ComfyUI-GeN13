@@ -139,6 +139,11 @@ try:
     _add(color_wheels)
 except Exception:
     _failed("color_wheels")
+try:
+    from .nodes import text_replace
+    _add(text_replace)
+except Exception:
+    _failed("text_replace")
 # Wildcard family: still in development, not in the published package (.gitignore keeps it out),
 # so it loads only where its files are present and is skipped silently elsewhere
 if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "nodes", "wildcard_engine.py")):
@@ -147,6 +152,12 @@ if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "node
         _add(wildcard_simple)
     except Exception:
         _failed("wildcard_simple")
+# local dev reload: loads only where nodes/dev_reload.py exists (not in the published package)
+if os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "nodes", "dev_reload.py")):
+    try:
+        from .nodes import dev_reload  # noqa: F401
+    except Exception:
+        _failed("dev_reload")
 
 print("[ComfyUI-GeN13] %d nodes: %s" % (len(NODE_CLASS_MAPPINGS),
       ", ".join(NODE_DISPLAY_NAME_MAPPINGS.get(k, k) for k in NODE_CLASS_MAPPINGS)))

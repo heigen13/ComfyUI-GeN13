@@ -329,7 +329,7 @@
         "tooltip": "位置:crop で残す範囲、pad で画像を寄せる位置。"
       },
       "pad_color": {
-        "tooltip": "余白の色:pad で使用。R, G, B(0–255)または #RRGGBB。"
+        "tooltip": "余白の色:pad で使用。R G B(0–255)をスペース・カンマ・ピリオドで区切る、または #RRGGBB。"
       },
       "keep_size": {
         "tooltip": "keep のサイズ:original は倍数に切り抜くだけで再サンプリングなし。megapixels は画素数、long_edge、short_edge は edge_length。"
@@ -914,7 +914,7 @@
         "tooltip": "番号:Text Switch の連結全体の通し番号。select_num に接続して使います。"
       },
       "auto_next": {
-        "tooltip": "自動送り:NEXT は送信のたびに内容のある次の枠へ進み、空の枠はスキップします。"
+        "tooltip": "自動送り:送信のたびに、RANDOM は内容のある枠へランダムに、NEXT は内容のある次の枠へ移動します。"
       }
     },
     "outputs": {
@@ -1233,6 +1233,26 @@
     "outputs": {
       "0": {
         "tooltip": "画像:調整後の結果。"
+      }
+    }
+  },
+  "TextReplaceGeN13": {
+    "display_name": "Text Replace (GeN13)",
+    "description": "複数ルールを一度に検索置換。ルールごとに大文字小文字・単語単位・regex を設定し、ノード内で置換箇所をプレビュー。",
+    "inputs": {
+      "text": {
+        "tooltip": "テキスト:検索する上流のテキスト。list(バッチ)は 1 件ずつ置換します。"
+      },
+      "rules": {
+        "tooltip": "ルール:ノード上のルール行で設定。すべてのルールを一度に照合します。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "テキスト:すべて置換した結果。"
+      },
+      "1": {
+        "tooltip": "選択番号:置換なしは 1、置換ありは 2。Switch Any (GeN13) の select に接続して経路を切り替えます。"
       }
     }
   }

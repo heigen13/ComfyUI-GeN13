@@ -10,11 +10,17 @@
 //
 // The node stores only folder / sort / index, never a file name, so nothing can
 // go missing on reload (no red "Missing Inputs" like Load Image (from Outputs)).
+//
+// auto next (row under index, g13_auto.js, kept in node.properties.g13_auto, never in the prompt):
+//   OFF = index stays; RANDOM = after each queue index jumps to a random image (a whole batch of count still
+//   fits), never the one in use; NEXT = after each queue index moves on by count, back to 0 past the last image.
+//   The image count comes from the preview check; an index fed by a link dims the row and nothing steps.
 
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { pick } from "./g13_i18n.js";
-import { allNodes } from "./g13_mode.js";
+import { allNodes, inLinked } from "./g13_mode.js";
+import { addAutoRow } from "./g13_auto.js";
 import {
   attachPrivacy,
   clearPreviewImage,
@@ -75,6 +81,7 @@ async function refresh(node) {
   if (seq !== node._g13seq) return; // a newer request is running
 
   node._g13view = data.ok && data.view ? { ...data.view, files: [data.filename] } : null;
+  node._g13total = data.ok ? Number(data.total) || 0 : 0; // auto next steps inside this
   if (!data.ok) {
     node._g13key = null;
     setLabel(node, `${refreshWord()}: ${errText(data.error)}`);
@@ -103,6 +110,30 @@ async function refresh(node) {
   img.src = api.apiURL(
     `/gen13/latest_image/thumb?path=${encodeURIComponent(data.path)}&t=${data.mtime}`
   );
+}
+
+// auto next: index on by count (back to 0 past the last image), or a random start other than the current one
+function autoStep(node, mode) {
+  const iw = node.widgets?.find((x) => x.name === "index");
+  const total = node._g13total || 0;
+  if (!iw || total < 1) return;
+  const count = Math.max(1, Math.round(+widgetValue(node, "count") || 1));
+  const cur = Math.max(0, Math.round(+iw.value || 0));
+  let n;
+  if (mode === "NEXT") {
+    n = cur + count;
+    if (n >= total) n = 0;
+  } else {
+    const last = Math.max(0, total - count); // the batch still fits
+    const pool = [];
+    for (let i = 0; i <= last; i++) if (i !== cur) pool.push(i);
+    if (!pool.length) return;
+    n = pool[Math.floor(Math.random() * pool.length)];
+  }
+  if (+iw.value !== n) {
+    iw.value = n;
+    iw.callback?.(n);
+  }
 }
 
 function schedule(node, delay = 250) {
@@ -148,6 +179,20 @@ app.registerExtension({
       btn.label = refreshWord();
       node._g13btn = btn;
 
+      addAutoRow(node, {
+        key: "g13_auto",
+        after: "index",
+        tips: {
+          OFF: ["Auto next: off; index stays as set.", "自動換圖:關閉,index 維持不變。"],
+          RANDOM: ["Auto next: index jumps to a random image after each queue, never the same one twice in a row.", "自動換圖:每次送出後 index 隨機跳到一張,不會連續選到同一張。"],
+          NEXT: ["Auto next: index moves on by count after each queue, back to the first image past the last.", "自動換圖:每次送出後 index 往後跳 count 張,超過最後一張回到第一張。"],
+        },
+        step: (mode) => autoStep(node, mode),
+        dim: () => {
+          const i = (node.inputs ?? []).findIndex((s) => s?.name === "index");
+          return i >= 0 && inLinked(node, i);
+        },
+      });
       attachPrivacy(node);
       schedule(node, 400);
     };

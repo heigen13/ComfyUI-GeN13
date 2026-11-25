@@ -471,7 +471,7 @@ class Degrease:
         }
 
     RETURN_TYPES = ("IMAGE",)
-    RETURN_NAMES = ("images",)
+    RETURN_NAMES = ("IMAGE",)
     FUNCTION = "run"
     CATEGORY = "GeN13/color"
     DESCRIPTION = "Portrait retouching that removes the greasy look: skin smoothing, blemish removal, shine removal, tone evening, contour flattening and cool fair skin, with eyes and other features protected. 0 turns each effect off; higher values are stronger."

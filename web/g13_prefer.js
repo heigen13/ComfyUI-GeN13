@@ -35,7 +35,7 @@ export const ORDER = [
   // latent
   "ResizeGeN13",
   // text
-  "TextSwitchGeN13", "RemoteTextSwitchGeN13", "TextConcatenateGeN13", "GenPromptCacheGeN13", "WildcardSimpleGeN13",
+  "TextSwitchGeN13", "RemoteTextSwitchGeN13", "TextConcatenateGeN13", "TextReplaceGeN13", "GenPromptCacheGeN13", "WildcardSimpleGeN13",
   // utils
   "RemoteIntGeN13", "RemoteFloatGeN13", "RemoteStringGeN13", "RemoteBooleanGeN13", "SwitchAnyGeN13", "NumberGeN13", "CounterGeN13", "TriggerGeN13", "ShowAnyGeN13", "ShowAnyLiteGeN13",
   // video
@@ -55,7 +55,7 @@ export const PREFER = {
     IMAGE: ["SaveImagePrivateGeN13", "PreviewImagePrivateGeN13", "ResizeGeN13", "ColorGradeGeN13", "ColorWheelsGeN13", "DegreaseGeN13", "ColorMatchTemporalGeN13", "RemoteVideoGeN13"],
     MASK: ["ResizeGeN13"],
     LATENT: ["ResizeGeN13"],
-    STRING: ["ShowAnyGeN13", "ShowAnyLiteGeN13", "TextSwitchGeN13", "TextConcatenateGeN13", "GenPromptCacheGeN13", "RemoteStringGeN13", "NumberGeN13"],
+    STRING: ["ShowAnyGeN13", "ShowAnyLiteGeN13", "TextSwitchGeN13", "TextConcatenateGeN13", "TextReplaceGeN13", "GenPromptCacheGeN13", "RemoteStringGeN13", "NumberGeN13"],
     INT: ["NumberGeN13", "ShowAnyGeN13", "ShowAnyLiteGeN13", "TextSwitchGeN13", "TriggerGeN13"],
     FLOAT: ["NumberGeN13", "ShowAnyGeN13", "ShowAnyLiteGeN13"],
     BOOLEAN: ["TriggerGeN13", "ShowAnyGeN13", "ShowAnyLiteGeN13"],
@@ -67,7 +67,7 @@ export const PREFER = {
     LATENT: ["ResizeGeN13"],
     INT: ["RemoteIntGeN13", "CounterGeN13", "NumberGeN13", "RemoteTextSwitchGeN13", "TriggerGeN13"],
     FLOAT: ["RemoteFloatGeN13", "NumberGeN13", "CounterGeN13"],
-    STRING: ["RemoteStringGeN13", "TextSwitchGeN13", "TextConcatenateGeN13", "GenPromptCacheGeN13", "WildcardSimpleGeN13", "ShowAnyGeN13"],
+    STRING: ["RemoteStringGeN13", "TextSwitchGeN13", "TextConcatenateGeN13", "TextReplaceGeN13", "GenPromptCacheGeN13", "WildcardSimpleGeN13", "ShowAnyGeN13"],
     BOOLEAN: ["RemoteBooleanGeN13"],
     "INT,FLOAT,STRING": ["CounterGeN13", "NumberGeN13", "RemoteIntGeN13", "RemoteFloatGeN13", "RemoteStringGeN13"],
     "*": ["RemoteBooleanGeN13", "RemoteIntGeN13", "RemoteStringGeN13", "SwitchAnyGeN13", "CounterGeN13", "NumberGeN13"],
@@ -80,8 +80,10 @@ const PREFER_SLOT = {
   input: {
     "TriggerGeN13.INT": ["CounterGeN13", "ShowAnyGeN13", "ShowAnyLiteGeN13"],
     "RemoteTextSwitchGeN13.select_num": ["TextSwitchGeN13", "ShowAnyGeN13", "ShowAnyLiteGeN13"],
+    "TextReplaceGeN13.select": ["SwitchAnyGeN13", "ShowAnyGeN13", "ShowAnyLiteGeN13"],
   },
   output: {
+    "SwitchAnyGeN13.select": ["TextReplaceGeN13", "RemoteIntGeN13", "CounterGeN13", "NumberGeN13"],
     "TextSwitchGeN13.select_num": ["RemoteTextSwitchGeN13", "CounterGeN13", "TriggerGeN13", "RemoteIntGeN13", "NumberGeN13"],
     "CounterGeN13.reset": ["TriggerGeN13", "RemoteBooleanGeN13", "RemoteIntGeN13", "RemoteStringGeN13", "NumberGeN13"],
     // "*.name": an input of that name on any node (built-in KSampler, EmptyLatentImage, CLIPTextEncode ...)

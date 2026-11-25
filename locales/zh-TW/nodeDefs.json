@@ -329,7 +329,7 @@
         "tooltip": "位置:crop 時保留的區域,pad 時圖片靠齊的位置。"
       },
       "pad_color": {
-        "tooltip": "補邊色:pad 時使用,格式 R, G, B(0–255)或 #RRGGBB。"
+        "tooltip": "補邊色:pad 時使用,R G B(0–255)以空格、逗號或句點分隔,或 #RRGGBB。"
       },
       "keep_size": {
         "tooltip": "keep 尺寸:original 只裁到倍數、不重新取樣;megapixels 依像素量;long_edge、short_edge 依 edge_length。"
@@ -914,7 +914,7 @@
         "tooltip": "選號:Text Switch 整條串接的連續編號,接到 select_num 使用。"
       },
       "auto_next": {
-        "tooltip": "自動換框:NEXT 每次送出後跳到下一個有內容的框,空白框略過。"
+        "tooltip": "自動換框:每次送出後,RANDOM 隨機跳到有內容的框,NEXT 跳到下一個有內容的框。"
       }
     },
     "outputs": {
@@ -1233,6 +1233,26 @@
     "outputs": {
       "0": {
         "tooltip": "影像:調色後的結果。"
+      }
+    }
+  },
+  "TextReplaceGeN13": {
+    "display_name": "Text Replace (GeN13)",
+    "description": "多條規則同一輪搜尋取代;每條可設大小寫、完整單字、regex,節點內即時預覽並標出取代處。",
+    "inputs": {
+      "text": {
+        "tooltip": "文字:要搜尋的上游文字;收到 list(批次提示詞)逐筆取代。"
+      },
+      "rules": {
+        "tooltip": "規則:在節點上的規則列設定;全部規則同一輪比對。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "文字:全部取代後的結果。"
+      },
+      "1": {
+        "tooltip": "選號:沒有取代輸出 1,有取代輸出 2;接 Switch Any (GeN13) 的 select 切換路線。"
       }
     }
   }

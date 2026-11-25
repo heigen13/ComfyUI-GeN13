@@ -77,7 +77,7 @@ class SwitchAny:
         }
 
     RETURN_TYPES = (ANY, "INT")
-    RETURN_NAMES = ("output", "index")
+    RETURN_NAMES = ("any", "index")
     OUTPUT_TOOLTIPS = (
         "Output: the selected input, passed on unchanged.",
         "Index: number of the input actually used; link it to another Switch Any select to switch both together.",

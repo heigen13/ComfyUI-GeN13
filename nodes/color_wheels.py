@@ -319,7 +319,7 @@ class ColorWheels:
         return {"required": req, "optional": opt, "hidden": {"unique_id": "UNIQUE_ID", "extra_pnginfo": "EXTRA_PNGINFO"}}
 
     RETURN_TYPES = ("IMAGE",)
-    RETURN_NAMES = ("images",)
+    RETURN_NAMES = ("IMAGE",)
     FUNCTION = "run"
     CATEGORY = "GeN13/color"
     DESCRIPTION = "Color grading wheels calibrated against Lightroom Classic (Color Grading panel): shadows, midtones, highlights and global, each with hue, saturation and luminance, plus blending and balance. Fixed values are applied to every frame, so video does not flicker. Drag on a wheel to pick the color (the outer dot turns the hue only), the slider below sets luminance, the eye turns a zone off. Alt + click or double-click a wheel to reset it; right-click > Reset all resets every control. PREVIEW opens a live preview window after the node has run once; chained with Color Grade it shares one window (a node whose output also feeds something else counts as the end of its chain)."

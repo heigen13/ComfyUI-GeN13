@@ -51,7 +51,7 @@
 //     collapsed flag of this node only, count drops to 1 (or the highest linked box), the head's
 //     select goes back to #01. Links stay; the chain renumbers as usual. Reset widget values can't
 //     do this because titles and box texts are not plain widget values.
-//   - globalThis.G13TextSwitch: isHead / describe / stepBox / refresh, used by Text Switch Remote.
+//   - globalThis.G13TextSwitch: isHead / describe / stepBox / randomBox / refresh, used by Text Switch Remote.
 //   - chain: nodes linked chain(out) -> chain(in) form one switch. The head (no chain input) owns
 //     select and lists every visible box of the whole chain; a chained node shows the same pick in its
 //     own select and pick row, and changing either one there sets the head (same list, same locks). Box numbers run on from the previous node's last visible box (head
@@ -62,14 +62,17 @@
 //     chain input snaps the node to the right of its upstream, same width, same top, so a row of
 //     switches lines up.
 //   - auto next (row under select, front-end only, kept in node.properties.g13.adv, not in the API
-//     prompt): OFF = select stays; NEXT = after each queued run the head steps to the next box that
-//     has text or a link (empty boxes skipped, wraps to the first). The run that was sent is always
+//     prompt): OFF = select stays; RANDOM = after each queued run the head jumps to a random box that has
+//     text or a link, never the one it is on; NEXT = after each queued run the head steps to the next box that
+//     has text or a link (empty boxes skipped, wraps to the first). Saves from before RANDOM stored true / false
+//     (true reads as NEXT). The run that was sent is always
 //     the box marked before it stepped. Follows Comfy.WidgetControlMode (after / before) like the
 //     core control_after_generate. Chained nodes show the same setting and can change it (stored on the head).
 
 import { app } from "../../scripts/app.js";
 import { isOff, isLight, onModeChange, inLink, inLinked, outLinks, outLinked, forwardWheel, addCanvasWidget } from "./g13_mode.js";
 import { T, pick, setTip, emptyText } from "./g13_i18n.js";
+import { guardLabel, keepWidth } from "./g13_auto.js";
 
 const NODE_ID = "TextSwitchGeN13";
 const MAX = 25;
@@ -102,9 +105,9 @@ const CSS = `
 .g13sw-bar button{all:unset;box-sizing:border-box;flex:1;height:22px;display:flex;align-items:center;justify-content:center;background:#222;border:1px solid #1a1a1a;border-radius:11px;color:#bbb;cursor:pointer}
 .g13sw-bar button:hover{color:#eee;border-color:#555}
 .g13sw-adv{box-sizing:border-box;height:22px;display:flex;align-items:center;background:#222;border:1px solid #1a1a1a;border-radius:11px;padding:0 3px 0 12px;font:12px/1 Inter,Helvetica,Arial,sans-serif;color:#999;user-select:none}
-.g13sw-adv .g13sw-lb{flex:1;display:flex;align-items:center;height:22px}
+.g13sw-adv .g13sw-lb{flex:1;min-width:0;margin-right:8px;overflow:hidden;white-space:nowrap;display:flex;align-items:center;height:22px}
 .g13sw-adv .g13sw-seg{box-sizing:border-box;height:16px;display:flex;border:1px solid #444;border-radius:8px;overflow:hidden}
-.g13sw-adv .g13sw-seg button{all:unset;box-sizing:border-box;width:44px;height:14px;display:flex;align-items:center;justify-content:center;font:11px/1 Inter,Helvetica,Arial,sans-serif;letter-spacing:.5px;color:#888;cursor:pointer}
+.g13sw-adv .g13sw-seg button{all:unset;box-sizing:border-box;width:70px;height:14px;display:flex;align-items:center;justify-content:center;font:11px/1 Inter,Helvetica,Arial,sans-serif;letter-spacing:.5px;color:#888;cursor:pointer}
 .g13sw-adv .g13sw-seg button:hover{color:#ddd}
 .g13sw-adv .g13sw-seg button.on{background:#35d0ff;color:#0b2a33}
 .g13sw-adv.g13sw-dim .g13sw-seg{opacity:.45;pointer-events:none}
@@ -443,7 +446,9 @@ function props(node) {
   }
   while (p.t.length < MAX) p.t.push("");
   while (p.c.length < MAX) p.c.push(false);
-  if (typeof p.adv !== "boolean") p.adv = false; // older saves have no advance: OFF
+  // auto next: "OFF" | "RANDOM" | "NEXT"; saves before RANDOM hold true (NEXT) / false, older ones nothing (OFF)
+  if (p.adv === true) p.adv = "NEXT";
+  else if (p.adv !== "NEXT" && p.adv !== "RANDOM") p.adv = "OFF";
   return p;
 }
 
@@ -455,31 +460,34 @@ function controlBefore() {
   }
 }
 
-// head steps to the next visible box of the chain that has text or a link; empty boxes are skipped
-function advanceNext(head) {
+// global numbers of the chain's visible boxes that have text or a link
+function filledBoxes(head) {
   const chain = chainNodes(head);
-  const sw = w(head, "select");
-  if (!sw) return;
   const offs = offsetsOf(chain);
   const list = [];
   chain.forEach((n, k) => {
-    const c = boxesOf(chain, k);
-    for (let i = 1; i <= c; i++) {
+    for (let i = 1; i <= boxesOf(chain, k); i++) {
       const name = `text_${nn(i)}`;
-      const has = linked(n, name) || String(w(n, name)?.value ?? "").trim() !== "";
-      list.push({ g: offs[k] + i, has });
+      if (linked(n, name) || String(w(n, name)?.value ?? "").trim() !== "") list.push(offs[k] + i);
     }
   });
-  if (!list.length) return;
+  return list;
+}
+
+// a random box with content other than g (g itself when it is the only one, or none has content)
+function randomBox(head, g) {
+  const list = filledBoxes(head).filter((x) => x !== g);
+  return list.length ? list[Math.floor(Math.random() * list.length)] : g;
+}
+
+// head moves on by its auto next: NEXT to the next box with content (empty boxes skipped, wrapping),
+// RANDOM to a random box with content
+function advanceNext(head, mode) {
+  const sw = w(head, "select");
+  if (!sw) return;
   const cur = numOf(sw.value);
-  const at = Math.max(0, list.findIndex((x) => x.g === cur));
-  for (let s = 1; s <= list.length; s++) {
-    const x = list[(at + s) % list.length];
-    if (x.has) {
-      if (sw.value !== lbl(x.g)) sw.value = lbl(x.g);
-      break;
-    }
-  }
+  const g = mode === "RANDOM" ? randomBox(head, cur) : globalThis.G13TextSwitch.stepBox(head, cur, 1);
+  if (g >= 1 && sw.value !== lbl(g)) sw.value = lbl(g);
   updateChain(head, false);
 }
 
@@ -658,11 +666,9 @@ function update(node, allowShrink, inChain) {
   if (ah) {
     // fed by a Text Switch Remote: its auto_next is the one that acts, so show that (dimmed)
     const rs = ext ? remoteSource(head) : null;
-    const on = rs ? w(rs, "auto_next")?.value === "NEXT" : !!props(head).adv;
+    const mode = rs ? w(rs, "auto_next")?.value ?? "OFF" : props(head).adv;
     ah.classList.toggle("g13sw-dim", ext && !rs);
-    const [bOff, bNext] = ah.querySelectorAll(".g13sw-seg button");
-    bOff?.classList.toggle("on", !on);
-    bNext?.classList.toggle("on", on);
+    for (const b of ah.querySelectorAll(".g13sw-seg button")) b.classList.toggle("on", b.dataset.mode === mode);
   }
   syncOutputs(node, count, offset, p.t, off);
   const so = node.outputs?.[1];
@@ -872,27 +878,30 @@ function makeAdvance(node) {
   lb.textContent = "auto next";
   const seg = document.createElement("div");
   seg.className = "g13sw-seg";
-  const mk = (label, val, tip) => {
+  const mk = (label, tip) => {
     const b = document.createElement("button");
     b.textContent = label;
+    b.dataset.mode = label;
     setTip(b, tip);
     b.addEventListener("click", (e) => {
       e.stopPropagation();
       const head = chainNodes(node)[0];
       const rsrc = extLinked(head) ? remoteSource(head) : null;
-      if (rsrc) writeRemote(rsrc, "auto_next", val ? "NEXT" : "OFF"); // the remote's setting is the one that acts
-      else props(head).adv = val;
+      if (rsrc) writeRemote(rsrc, "auto_next", label); // the remote's setting is the one that acts
+      else props(head).adv = label;
       updateChain(node, false);
       head.graph?.setDirtyCanvas?.(true, true);
     });
     return b;
   };
   seg.append(
-    mk("OFF", false, T("Auto next: off; select stays as set.", "自動換框:關閉,select 維持不變。")),
-    mk("NEXT", true, T("Auto next: moves to the next box with content after each queue, skipping empty boxes and wrapping to the first.", "自動換框:每次送出後跳到下一個有內容的框,空白框略過,到底回第一框。"))
+    mk("OFF", T("Auto next: off; select stays as set.", "自動換框:關閉,select 維持不變。")),
+    mk("RANDOM", T("Auto next: jumps to a random box with content after each queue, never the same box twice in a row.", "自動換框:每次送出後隨機跳到一個有內容的框,不會連續選到同一框。")),
+    mk("NEXT", T("Auto next: moves to the next box with content after each queue, skipping empty boxes and wrapping to the first.", "自動換框:每次送出後跳到下一個有內容的框,空白框略過,到底回第一框。"))
   );
   row.addEventListener("pointerdown", (e) => e.stopPropagation());
   row.append(lb, seg);
+  guardLabel(lb);
   return row;
 }
 
@@ -981,18 +990,14 @@ globalThis.G13TextSwitch = {
   },
   // next (dir 1) / previous (dir -1) box that has text or a link, wrapping; g itself when none
   stepBox(head, g, dir) {
-    const chain = chainNodes(head);
-    const offs = offsetsOf(chain);
-    const list = [];
-    chain.forEach((n, k) => {
-      for (let i = 1; i <= boxesOf(chain, k); i++) {
-        const name = `text_${nn(i)}`;
-        if (linked(n, name) || String(w(n, name)?.value ?? "").trim() !== "") list.push(offs[k] + i);
-      }
-    });
+    const list = filledBoxes(head);
     if (!list.length) return g;
     if (dir > 0) return list.find((x) => x > g) ?? list[0];
     return [...list].reverse().find((x) => x < g) ?? list[list.length - 1];
+  },
+  // a random box with content other than g; g itself when there is no other
+  randomBox(head, g) {
+    return randomBox(head, g);
   },
   refresh(head) {
     if (head?.type === NODE_ID) updateChain(head, false);
@@ -1086,15 +1091,16 @@ app.registerExtension({
       node._g13pk = pk;
       const adv = addDom(node, "g13_adv", makeAdvance(node), HEAD_H);
       node._g13adv = adv;
+      keepWidth(node, 310); // the three auto next buttons and their label fit
       // same timing as the core control_after_generate; only the head of a chain steps
       let first = true; // "before" mode skips the very first queue
       const step = () => {
-        if (chainNodes(node)[0] !== node || !props(node).adv) return;
+        if (chainNodes(node)[0] !== node || props(node).adv === "OFF") return;
         if (extLinked(node)) return; // an INT link owns the pick
         // every node of the chain muted / bypassed (itself or its subgraph): no box was used. A bypassed
         // head alone still steps: the next node runs in its place with the mirrored select
         if (chainNodes(node).every((n) => isOff(n))) return;
-        advanceNext(node);
+        advanceNext(node, props(node).adv);
       };
       adv.beforeQueued = () => {
         if (controlBefore()) {

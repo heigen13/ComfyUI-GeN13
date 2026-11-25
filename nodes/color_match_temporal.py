@@ -832,7 +832,7 @@ class ColorMatchTemporal:
         }
 
     RETURN_TYPES = ("IMAGE",)
-    RETURN_NAMES = ("images",)
+    RETURN_NAMES = ("IMAGE",)
     FUNCTION = "run"
     CATEGORY = "GeN13/color"
     DESCRIPTION = "Matches video color to a reference image frame by frame, smoothed over time, to remove the gradual color drift of image-to-video without flicker. Default white balance corrects color cast only and keeps brightness. After a cut, each shot is matched to its own start, then the skin tone of every frame is anchored to the reference skin."

@@ -10,3 +10,7 @@ Thumbs.db
 nodes/wildcard_*.py
 web/g13_wc_*.js
 wildcards/
+
+# local dev reload (Claude's hot reload on GeN's machine): never published, the token is a secret
+nodes/dev_reload.py
+nodes/dev_reload.token

@@ -229,7 +229,7 @@ class GenPromptCache:
         }
 
     RETURN_TYPES = ("STRING",)
-    RETURN_NAMES = ("text",)
+    RETURN_NAMES = ("STRING",)
     OUTPUT_TOOLTIPS = ("Text: upstream text in auto and 1, file content in 2, empty in 3.",)
     FUNCTION = "run"
     CATEGORY = "GeN13/text"

@@ -28,6 +28,7 @@ Resize
 """
 
 import math
+import re
 
 import torch
 
@@ -110,7 +111,7 @@ def _parse_color(text):
     try:
         if t.startswith("#") and len(t) == 7:
             return [int(t[i:i + 2], 16) / 255.0 for i in (1, 3, 5)]
-        vals = [float(v) for v in t.replace(";", ",").split(",") if v.strip()]
+        vals = [float(v) for v in re.split(r"[\s,.;，。、；]+", t) if v]  # 空格、逗號、句點、分號(含全形)都可分隔
         if len(vals) == 1:
             vals = vals * 3
         return [max(0.0, min(255.0, v)) / 255.0 for v in vals[:3]]
@@ -267,7 +268,7 @@ class Resize:
                     "tooltip": "Position: the area kept when cropping, or where the image sits when padding."}),
                 "pad_color": ("STRING", {
                     "default": "0, 0, 0",
-                    "tooltip": "Pad color: used by pad, as R, G, B (0–255) or #RRGGBB."}),
+                    "tooltip": "Pad color: used by pad, as R G B (0–255) split by space, comma or period, or #RRGGBB."}),
                 "keep_size": (KEEP_SIZES, {
                     "default": "original",
                     "tooltip": "Keep size: original crops to the multiple without resampling; megapixels targets a pixel count; long_edge / short_edge use edge_length."}),

@@ -37,7 +37,7 @@ Put a Remote Int / Float / String / Boolean next to every place that needs the s
 
 ### Text Switch: switch prompts, chain without limits
 
-Type prompts straight into named boxes and output the one you pick. Chain nodes side by side for as many boxes as you need; numbering continues across the chain and the first node, or a Remote Text Switch anywhere on the canvas, picks the box. `auto next` steps to the next filled box on every queue, and only the selected box's upstream runs. Every node of the chain has a pick row, ‹ #07 title ›, and picking on any of them sets the whole chain, so the selected box stays in view even in a long chain; ‹ › skip empty boxes. Click a selected #NN again to fold it, EXPAND ALL / COLLAPSE ALL act on the whole chain, right-click → Clear all boxes empties one node, and dragging the chain output onto empty canvas adds the next node already linked.
+Type prompts straight into named boxes and output the one you pick. Chain nodes side by side for as many boxes as you need; numbering continues across the chain and the first node, or a Remote Text Switch anywhere on the canvas, picks the box. `auto next` steps to the next filled box (NEXT) or a random one (RANDOM) on every queue, and only the selected box's upstream runs. Every node of the chain has a pick row, ‹ #07 title ›, and picking on any of them sets the whole chain, so the selected box stays in view even in a long chain; ‹ › skip empty boxes. Click a selected #NN again to fold it, EXPAND ALL / COLLAPSE ALL act on the whole chain, right-click → Clear all boxes empties one node, and dragging the chain output onto empty canvas adds the next node already linked.
 
 <p align="center"><img src="docs/textswitch.gif" alt="Text Switch demo" width="80%"></p>
 
@@ -117,7 +117,7 @@ Optional: the `nvidia_rtx_vsr` upscale method in **Resize** needs the `nvidia-vf
 | **Load Image Private** | Load Image with a privacy cover on the node preview. Hold the preview to reveal the original. Outputs width and height. Drag and drop or upload. |
 | **Save Image Private** | Saves PNG (8 or 16-bit), JPG, BMP, PNG + JPG or WEBP (lossless or lossy) with a custom prefix, padding and quality; embed or strip the prompt and workflow. Same privacy preview. |
 | **Preview Image Private** | Preview (temporary, not saved to output) with the privacy cover. |
-| **Load Latest Image Private** | Picks images from a folder by newest, oldest or name, with filename filters, subfolders and batch loading; files still being written are skipped. |
+| **Load Latest Image Private** | Picks images from a folder by newest, oldest or name, with filename filters, subfolders and batch loading; files still being written are skipped; `auto next` OFF / RANDOM / NEXT moves the index on every queue. |
 | **Load Image Orient** | Plain loader that decodes with Pillow only, so iOS screenshots are not rotated. |
 | **Load Image SD** | Loads an image and reads its A1111 / Forge generation parameters (prompt, negative, seed, steps, CFG, sampler, scheduler, size, clip skip) to recreate old images in ComfyUI. |
 
@@ -133,6 +133,7 @@ Optional: the `nvidia_rtx_vsr` upscale method in **Resize** needs the `nvidia-vf
 |---|---|
 | **Text Switch** | Up to 25 named, collapsible prompt boxes per node; chain nodes for more. A pick row ‹ › on every node of the chain, `auto next` and `select_num` (INT input) drive the selection. Right-click → Clear all boxes. |
 | **Text Concatenate** | Type text in boxes and join them; per-box on/off and solo, empty boxes skipped. |
+| **Text Replace** | Find and replace with many rules in one pass (A↔B swaps in one step): match case, whole word or regex per rule, live preview, tidy commas after removing words. Its `select` output (1 = nothing replaced, 2 = replaced) drives Switch Any. |
 | **Prompt Cache** | Saves upstream text (for example an LLM-written script) to a file and replays it later without loading the upstream model. One rolling backup plus any number of favorites. |
 | **Show Any** / **Show Any Lite** | Accept any type, display it and pass it through. Cut / copy / paste buttons; text is saved with the workflow. Show Any can be edited by hand (MANUAL); switching to AUTO and back brings your edit back while the upstream text is unchanged. |
 
@@ -141,11 +142,11 @@ Optional: the `nvidia_rtx_vsr` upscale method in **Resize** needs the `nvidia-vf
 | Node | What it does |
 |---|---|
 | **Remote Int / Float / String / Boolean** | Clones that share a `channel` name stay in sync (value, step, bypass), even inside subgraphs. Wire any one clone and that input drives the whole group. |
-| **Remote Text Switch** | Remote for Text Switch: shows the selected box's number and title; ‹ › skip empty boxes. Its `select_num` output goes to Text Switch's `select_num`; `auto next` is the same OFF / NEXT switch as on Text Switch. |
+| **Remote Text Switch** | Remote for Text Switch: shows the selected box's number and title; ‹ › skip empty boxes. Its `select_num` output goes to Text Switch's `select_num`; `auto next` is the same OFF / RANDOM / NEXT switch as on Text Switch. |
 | **Counter** | Counts up or down per queue with ranges, hold (repeat each value N times), reset button, reset input and auto reset every hour or day. Freezes while bypassed. |
 | **Trigger** | A button or an upstream change produces a new value; connect it to Counter's reset. |
 | **Number** | One number out as INT, FLOAT and STRING, with a choice of rounding. |
-| **Switch Any** | Picks one of any number of inputs by number, any type. Only the selected input runs; an `index` output lets two switches follow each other. Inputs can be renamed. |
+| **Switch Any** | Picks one of any number of inputs by number, any type. Only the selected input runs; an `index` output lets two switches follow each other. Inputs can be renamed; `auto next` OFF / RANDOM / NEXT steps through the linked inputs on every queue. |
 
 ## Notes
 

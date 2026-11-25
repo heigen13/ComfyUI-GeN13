@@ -6,13 +6,14 @@ Text Switch (GeN13) 的遙控器:INT 接到 Text Switch 的 select_num(中間可
   - channel:分身組名稱。同名的 Remote Text Switch 互為分身,數值、auto next 與 bypass 同步;
     與 Remote Int (GeN13) 的 channel 各自獨立。
   - value:選號,照 Text Switch 整條鏈的接續編號(#01 起)。
-  - auto_next:OFF 不變;NEXT 每次送出後整組跳到下一個有內容的框,空白框略過,到底回第一框。
+  - auto_next:OFF 不變;RANDOM 每次送出後整組隨機跳到一個有內容的框,不連續選到同一框;
+    NEXT 每次送出後整組跳到下一個有內容的框,空白框略過,到底回第一框。
 前端(web/remote_text_switch.js)顯示選中框的編號與標題,◀ ▶ 在有內容的框之間切換。
 後端只把 value 原樣輸出。
 """
 
 LIMIT = 9999
-AUTO = ["OFF", "NEXT"]
+AUTO = ["OFF", "RANDOM", "NEXT"]  # none > random > next, as on every GeN13 switch
 
 
 class RemoteTextSwitch:
@@ -28,7 +29,7 @@ class RemoteTextSwitch:
                     "tooltip": "Box number: counts across the whole Text Switch chain; connect to select_num."}),
                 "auto_next": (AUTO, {
                     "default": "OFF",
-                    "tooltip": "Auto next: NEXT moves to the next box with content after each queue, skipping empty boxes."}),
+                    "tooltip": "Auto next: RANDOM jumps to a random box with content, NEXT to the next one, after each queue."}),
             },
         }
 

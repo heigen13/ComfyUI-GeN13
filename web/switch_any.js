@@ -14,9 +14,14 @@
 //     reads "#n name" and the output "<TYPE> #n name". Kept in node.properties.g13_names, never in
 //     the prompt; a name stays with its number, so unlinking the last input and linking it again
 //     (or undo) brings the name back.
+//   - auto next (row under select, g13_auto.js, kept in node.properties.g13_auto, never in the prompt):
+//     OFF = select stays; RANDOM = after each queue select jumps to a random linked input, never the one in
+//     use; NEXT = after each queue select steps to the next linked input (empty slots skipped, wrapping).
+//     A select fed by a link: the row is dimmed and nothing steps.
 import { app } from "../../scripts/app.js";
 import { inLink, inLinked, outLinks, isLight, allNodes, liveValue } from "./g13_mode.js";
 import { pick } from "./g13_i18n.js";
+import { addAutoRow, refreshAutoRow } from "./g13_auto.js";
 
 const NODE_ID = "SwitchAnyGeN13";
 const RX = /^input_(\d+)$/;
@@ -135,10 +140,30 @@ function current(node) {
   return { n, empty: !nums.includes(n) };
 }
 
+// auto next: the next linked input after the one in use (wrapping), or a random other linked input
+function autoStep(node, mode) {
+  const w = node.widgets?.find((x) => x.name === "select");
+  const nums = linkedNums(node);
+  if (!w || !nums.length) return;
+  const cur = current(node)?.n ?? (Math.round(+w.value) || 1);
+  let n;
+  if (mode === "NEXT") n = nums.find((x) => x > cur) ?? nums[0];
+  else {
+    const pool = nums.filter((x) => x !== cur);
+    if (!pool.length) return;
+    n = pool[Math.floor(Math.random() * pool.length)];
+  }
+  if (+w.value !== n) {
+    w.value = n;
+    w.callback?.(n);
+  }
+}
+
 function refresh(node) {
+  refreshAutoRow(node);
   const out = node.outputs?.[0];
   if (out) {
-    const t = out.type && out.type !== "*" ? String(out.type) : "output";
+    const t = out.type && out.type !== "*" ? String(out.type) : "any";
     const c = current(node);
     let tag = "";
     if (c && c.n == null) tag = " #?";
@@ -233,6 +258,20 @@ app.registerExtension({
           return o;
         };
       }
+      addAutoRow(node, {
+        key: "g13_auto",
+        after: "select",
+        tips: {
+          OFF: ["Auto next: off; select stays as set.", "自動換路:關閉,select 維持不變。"],
+          RANDOM: ["Auto next: jumps to a random linked input after each queue, never the same one twice in a row.", "自動換路:每次送出後隨機跳到一個有接線的輸入,不會連續選到同一路。"],
+          NEXT: ["Auto next: moves to the next linked input after each queue, skipping empty slots and wrapping to the first.", "自動換路:每次送出後跳到下一個有接線的輸入,空位略過,到底回第一路。"],
+        },
+        step: (mode) => autoStep(node, mode),
+        dim: () => {
+          const si = selectSlot(node);
+          return si >= 0 && inLinked(node, si);
+        },
+      });
       requestAnimationFrame(() => normalize(node));
       return r;
     };
